@@ -1,0 +1,26 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Private location & timeline exports (never commit)
+*sarthak*
+*Timeline*.json
+*Records*.json
+Semantic*.json
+private-travel-backup/
+*.backup.json
+
+# Exported video artifacts
+*.webm
+*.mp4
+*.mov
+
+# Logs & temporary files
+*.log
+*.tmp
+node_modules/

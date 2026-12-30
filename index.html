@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Timeline 2026 Studio</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #070c16;
+    color: #e8eef8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  a { color: #38bdf8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .error-banner {
+    display: none;
+    background: #7f1d1d;
+    color: #fecaca;
+    border-bottom: 1px solid #ef4444;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #34d399);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #f8fafc;
+  }
+  .brand span {
+    font-size: 12px;
+    color: #94a3b8;
+    background: #141f33;
+    border: 1px solid #26354d;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .status-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #111c30;
+    border: 1px solid #23334f;
+    color: #cbd5e1;
+  }
+  .pill.live { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+  .pill.warn { border-color: #f59e0b; color: #fcd34d; background: rgba(245,158,11,0.12); }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(300px, 440px) minmax(320px, 1fr);
+    gap: 20px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; padding: 12px; }
+  }
+  .preview-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: sticky;
+    top: 16px;
+  }
+  @media (max-width: 900px) {
+    .preview-col { position: static; }
+  }
+  .canvas-frame {
+    width: 100%;
+    max-width: 405px;
+    aspect-ratio: 9 / 16;
+    background: #060b14;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #24334d;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    position: relative;
+  }
+  canvas#stage {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #070e1c;
+  }
+  .rec-badge {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(220, 38, 38, 0.92);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 10px rgba(220,38,38,0.5);
+  }
+  .preview-meta {
+    width: 100%;
+    max-width: 405px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-col {
+    background: #0d1525;
+    border: 1px solid #1f2d44;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  .tabs {
+    display: flex;
+    background: #0a101d;
+    border-bottom: 1px solid #1e293b;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 10px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, background 0.15s;
+  }
+  .tab-btn:hover { color: #e2e8f0; background: #10192b; }
+  .tab-btn.active {
+    color: #38bdf8;
+    border-bottom-color: #38bdf8;
+    background: #0d1525;
+  }
+  .tab-pane { display: none; padding: 18px; }
+  .tab-pane.active { display: block; }
+  .card {
+    background: #111b2e;
+    border: 1px solid #22324d;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    background: #09101d;
+    border: 1px solid #283a58;
+    border-radius: 8px;
+    color: #f1f5f9;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #38bdf8;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  input[type="color"] {
+    width: 38px;
+    height: 34px;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid #283a58;
+    background: #09101d;
+    cursor: pointer;
+  }
+  .btn {
+    border: 1px solid #2b3f60;
+    background: #17253d;
+    color: #e2e8f0;
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.06s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #1e304f; border-color: #3e5885; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #0369a1, #0284c7); }
+  .btn-accent {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #34d399;
+    color: #fff;
+  }
+  .btn-accent:hover { background: linear-gradient(135deg, #047857, #059669); }
+  .btn-danger {
+    background: #3b171b;
+    border-color: #7f1d1d;
+    color: #fca5a5;
+  }
+  .btn-danger:hover { background: #541d24; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+  .btn-chip {
+    background: #0e1829;
+    border: 1px solid #243552;
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-chip:hover { border-color: #38bdf8; color: #fff; }
+  .btn-chip.active { background: #0c4a6e; border-color: #38bdf8; color: #fff; }
+  .scrubber-wrap { margin-top: 12px; }
+  .scrubber-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #cbd5e1;
+    border-bottom: 1px solid #1a273d;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #09101d;
+    border: 1px solid #24334d;
+    overflow: hidden;
+    margin-top: 10px;
+    display: none;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    transition: width 0.1s linear;
+  }
+  .hint {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 6px;
+  }
+  .toast {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #0c2c24;
+    border: 1px solid #10b981;
+    color: #a7f3d0;
+  }
+  .toast.err {
+    background: #3b171b;
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+  .trip-item {
+    background: #0b1322;
+    border: 1px solid #21314b;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .trip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .trip-head:hover { background: #101b30; }
+  .trip-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid #0b1322;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.4);
+  }
+  .trip-title-wrap { flex: 1; min-width: 0; }
+  .trip-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .trip-sub { font-size: 11px; color: #94a3b8; }
+  .trip-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .trip-body {
+    display: none;
+    padding: 12px;
+    border-top: 1px solid #1c2a42;
+    background: #080f1c;
+  }
+  .trip-item.open .trip-body { display: block; }
+  .stops-list { margin-top: 10px; }
+  .stop-row {
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr 0.9fr auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  @media (max-width: 600px) {
+    .stop-row { grid-template-columns: 1fr 1fr; }
+  }
+  .swatch-pick {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    padding: 0;
+  }
+  .guide-step {
+    padding: 10px 12px;
+    border-left: 3px solid #38bdf8;
+    background: #0b1322;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .guide-step strong { color: #f8fafc; }
+  pre.codebox {
+    background: #060b14;
+    border: 1px solid #1e2d45;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    color: #7dd3fc;
+    overflow-x: auto;
+    margin-top: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .hidden-input { display: none; }
+</style>
+</head>
+<body>
+
+<div id="errorBanner" class="error-banner"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <h1>Travel Timeline Studio</h1>
+    <span>1080×1920 • 30 fps</span>
+  </div>
+  <div class="status-pills">
+    <span id="tilePill" class="pill">Map: Initializing...</span>
+    <span id="summaryPill" class="pill">0 trips • 0 km</span>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="preview-col">
+    <div class="canvas-frame">
+      <canvas id="stage" width="1080" height="1920"></canvas>
+      <div id="recBadge" class="rec-badge">● REC</div>
+    </div>
+    <div class="preview-meta">
+      <span id="metaLeft">Ready</span>
+      <span id="metaRight">00:00 / 01:02</span>
+    </div>
+  </section>
+
+  <section class="panel-col">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="play">Play &amp; Export</button>
+      <button type="button" class="tab-btn" data-tab="edit">Edit Itinerary</button>
+      <button type="button" class="tab-btn" data-tab="guide">Share &amp; Guide</button>
+    </div>
+
+    <!-- TAB 1: PLAY & EXPORT -->
+    <div id="tab-play" class="tab-pane active">
+      <div class="card">
+        <h2>Playback Controls</h2>
+        <div class="row">
+          <button type="button" id="btnPlay" class="btn btn-primary">▶ Play</button>
+          <button type="button" id="btnRestart" class="btn">↺ Restart</button>
+          <button type="button" id="btnSnapshot" class="btn">📷 PNG Frame</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <div class="scrubber-labels">
+            <span id="scrubTrip">Start</span>
+            <span id="scrubTime">00:00 / 01:02</span>
+          </div>
+          <input type="range" id="scrubber" min="0" max="1000" value="0">
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <label class="field">
+            Total Video Length: <span id="durLabel" style="color:#38bdf8;">62s</span>
+            <input type="range" id="durSlider" min="25" max="95" value="62">
+          </label>
+          <div class="field">
+            Preview Speed
+            <div class="row" id="speedBtns">
+              <button type="button" class="btn-chip" data-speed="0.5">0.5×</button>
+              <button type="button" class="btn-chip" data-speed="0.75">0.75×</button>
+              <button type="button" class="btn-chip active" data-speed="1">1×</button>
+              <button type="button" class="btn-chip" data-speed="1.25">1.25×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Jump to Trip</h2>
+        <div id="jumpChips" class="row"></div>
+      </div>
+
+      <div class="card">
+        <h2>Look &amp; Map Layers</h2>
+        <label class="toggle-row">
+          <span>NASA Blue Marble Satellite (with Hillshading)</span>
+          <input type="checkbox" id="chkSatellite" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Dark Atmospheric Contrast Grade</span>
+          <input type="checkbox" id="chkDarkGrade" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Non-Overlapping White City Labels</span>
+          <input type="checkbox" id="chkLabels" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Curved Arcs for Long Flight Legs</span>
+          <input type="checkbox" id="chkArcs" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Deep Zoom Spotlight on Highlighted Trips</span>
+          <input type="checkbox" id="chkSpotlight" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Bottom Summary Pill on Finale Zoom-Out</span>
+          <input type="checkbox" id="chkFinalePill" checked>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Export 1080×1920 Video</h2>
+        <div class="row">
+          <button type="button" id="btnRecord" class="btn btn-accent">⏺ Record &amp; Download Video</button>
+          <button type="button" id="btnStopRecord" class="btn btn-danger" style="display:none;">■ Stop &amp; Save</button>
+        </div>
+        <div id="recProgressBg" class="progress-bar-bg">
+          <div id="recProgressFill" class="progress-bar-fill"></div>
+        </div>
+        <p id="codecInfo" class="hint">Checking browser video recorder support...</p>
+        <div id="exportToast" class="toast"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: EDIT ITINERARY -->
+    <div id="tab-edit" class="tab-pane">
+      <div class="card">
+        <h2>Import, Template &amp; Share Data</h2>
+        <div class="row">
+          <button type="button" id="btnImportTimeline" class="btn btn-primary btn-sm">📍 Import Timeline.json</button>
+          <button type="button" id="btnImportItin" class="btn btn-sm">📂 Import itinerary.json</button>
+          <button type="button" id="btnExportItin" class="btn btn-accent btn-sm">⬇ Export itinerary.json</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" id="btnLoadSample" class="btn btn-sm">✨ Friends Sample Template</button>
+          <button type="button" id="btnClearTrips" class="btn btn-danger btn-sm">🗑 Clear All (Blank)</button>
+        </div>
+        <input type="file" id="fileTimeline" class="hidden-input" accept=".json,application/json">
+        <input type="file" id="fileItin" class="hidden-input" accept=".json,application/json">
+        <p class="hint">Tip: Friends can click <strong>Friends Sample Template</strong>, <strong>Clear All</strong>, or <strong>Import Timeline.json</strong> to turn their own Google Maps history into a video.</p>
+        <div id="editToast" class="toast"></div>
+      </div>
+
+      <div class="card">
+        <h2>Video Settings &amp; Home City</h2>
+        <div class="grid-2">
+          <label class="field">
+            Video Title
+            <input type="text" id="cfgTitle" value="My Travel Timeline 2026">
+          </label>
+          <label class="field">
+            Year Filter (for Timeline.json import)
+            <input type="number" id="cfgYear" value="2026" min="2005" max="2035">
+          </label>
+          <label class="field">
+            Home City (for autocomplete &amp; &gt;km detection)
+            <div style="display:flex;gap:5px;align-items:center;">
+              <input type="text" id="cfgHomeCity" list="cityPresetList" value="Mumbai" style="flex:1;min-width:0;">
+              <button type="button" id="btnSearchHomeCity" class="btn btn-sm" title="Search city coordinates via OpenStreetMap Nominatim (with preset fallback)">🔍</button>
+            </div>
+          </label>
+          <label class="field">
+            Trip Threshold Distance (km from Home)
+            <input type="number" id="cfgMinKm" value="75" min="10" max="500">
+          </label>
+          <label class="field">
+            Home Latitude
+            <input type="number" id="cfgHomeLat" step="0.0001" value="19.076">
+          </label>
+          <label class="field">
+            Home Longitude
+            <input type="number" id="cfgHomeLng" step="0.0001" value="72.8777">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h2 style="margin:0;">Trips (<span id="tripCountHdr">0</span>)</h2>
+          <button type="button" id="btnAddTrip" class="btn btn-primary btn-sm">+ Add Trip</button>
+        </div>
+        <div id="tripListContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SHARE & GUIDE -->
+    <div id="tab-guide" class="tab-pane">
+      <div class="card">
+        <h2>How Friends Can Make Their Own Video</h2>
+        <div class="guide-step">
+          <strong>1. Open this file in Chrome, Edge, Firefox, or Safari</strong><br>
+          Open the live app at <a href="https://sarthak2443.github.io/travel-timeline-studio/" target="_blank" rel="noopener" style="color:#38bdf8;">https://sarthak2443.github.io/travel-timeline-studio/</a> or double-click <code>index.html</code> locally. Everything runs 100% locally in your browser — your location data never leaves your device.
+        </div>
+        <div class="guide-step">
+          <strong>2. Export your Google Maps Timeline (optional)</strong><br>
+          • <strong>Android:</strong> Settings → Location → Location services → Timeline → Export Timeline data<br>
+          • <strong>iPhone:</strong> Google Maps → profile picture → Settings → Location &amp; privacy → Export Timeline data<br>
+          <em>(Timeline must have been turned on earlier, otherwise the file will be empty or only have recent dates.)</em>
+        </div>
+        <div class="guide-step">
+          <strong>3. Load your trips in "Edit Itinerary"</strong><br>
+          Click <strong>Import Timeline.json</strong> to auto-detect trips over 75 km (removing GPS jumps &amp; drift and measuring true Haversine distance), <strong>OR</strong> click <strong>Friends Sample Template</strong> / <strong>+ Add Trip</strong> and type any city name worldwide — coordinates auto-fill via free OpenStreetMap Nominatim search with built-in preset fallback for 60+ Indian &amp; global cities.
+        </div>
+        <div class="guide-step">
+          <strong>4. Record your 1080×1920 vertical video</strong><br>
+          Open <strong>Play &amp; Export</strong> → click <strong>Record &amp; Download Video</strong>. Keep the browser tab visible until recording finishes (~62s default). Safari exports <code>.mp4</code> directly; Chrome/Firefox export <code>.webm</code>.
+        </div>
+        <div class="guide-step">
+          <strong>Optional: Convert .webm to crisp H.264 .mp4 for Instagram Reels / Shorts</strong>
+          <pre class="codebox">ffmpeg -i travel-timeline-2026.webm -c:v libx264 -pix_fmt yuv420p -crf 20 -r 30 travel-timeline-2026.mp4</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Host Free on GitHub Pages (2 Minutes)</h2>
+        <div class="guide-step">
+          1. Create a new public GitHub repository (e.g., <code>travel-timeline-studio</code>).<br>
+          2. Upload <code>index.html</code>, <code>itinerary-sample.json</code>, and <code>README.md</code> from the ZIP.<br>
+          3. Go to <strong>Settings → Pages</strong> → set Source to <strong>Deploy from a branch</strong> → <code>main</code> / <code>/(root)</code> → Save.<br>
+          4. Share the live link with friends so they can generate their own videos right from the browser!
+        </div>
+        <p class="hint">Map tiles: NASA GIBS <em>BlueMarble_ShadedRelief_Bathymetry</em> (zoom levels 1–8) with built-in offline dark relief fallback. Because browsers restrict pixel reads on some <code>file://</code> setups, hosting via GitHub Pages or a local server gives the cleanest satellite export.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<datalist id="cityPresetList"></datalist>
+
+<script>
+(function() {
+  "use strict";
+
+  // ==================== ERROR GUARD & SAFE STORAGE ====================
+  var errorBanner = document.getElementById("errorBanner");
+  function showErrorBanner(msg) {
+    if (errorBanner) {
+      errorBanner.style.display = "block";
+      errorBanner.textContent = "Studio Notice: " + msg;
+    }
+  }
+  window.addEventListener("error", function(e) {
+    showErrorBanner((e && e.message) ? e.message : "Unexpected script error.");
+  });
+
+  function safeGetStorage(key) {
+    try { return window.localStorage ? window.localStorage.getItem(key) : null; }
+    catch (err) { return null; }
+  }
+  function safeSetStorage(key, val) {
+    try { if (window.localStorage) window.localStorage.setItem(key, val); }
+    catch (err) { /* ignore sandbox storage restrictions */ }
+  }
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  // ==================== VERIFIED BUILT-IN DATA ====================
+  var SAMPLE_FRIENDS_DATA = {"title":"My Travel Timeline 2026","year":2026,"homeCity":"Mumbai","homeLat":19.076,"homeLng":72.8777,"minDistanceKm":75,"durationSeconds":45,"trips":[{"id":"sample-1","name":"Mumbai <-> Goa","month":"January","dates":"Jan 10-14, 2026","color":"#38bdf8","mode":"road","spotlight":false,"spotlightZoom":7.0,"note":"Coastal road trip","stops":[{"name":"Mumbai","lat":19.076,"lng":72.8777,"showLabel":true},{"name":"Pune","lat":18.5204,"lng":73.8567,"showLabel":true},{"name":"Goa","lat":15.2993,"lng":74.124,"showLabel":true},{"name":"Mumbai","lat":19.076,"lng":72.8777,"showLabel":false}]},{"id":"sample-2","name":"Mumbai <-> Jaipur","month":"May","dates":"May 2-6, 2026","color":"#f472b6","mode":"flight","spotlight":false,"spotlightZoom":6.5,"note":"Sample flight trip","stops":[{"name":"Mumbai","lat":19.076,"lng":72.8777,"showLabel":true},{"name":"Jaipur","lat":26.9124,"lng":75.7873,"showLabel":true},{"name":"Mumbai","lat":19.076,"lng":72.8777,"showLabel":false}]},{"id":"sample-3","name":"Mumbai <-> Bengaluru","month":"October","dates":"Oct 18-22, 2026","color":"#34d399","mode":"flight","spotlight":false,"spotlightZoom":6.4,"note":"Weekend getaway","stops":[{"name":"Mumbai","lat":19.076,"lng":72.8777,"showLabel":true},{"name":"Bengaluru","lat":12.9716,"lng":77.5946,"showLabel":true},{"name":"Mumbai","lat":19.076,"lng":72.8777,"showLabel":false}]}]};
+
+  var PALETTE = [
+    "#38bdf8", "#fb923c", "#f472b6", "#a78bfa", "#34d399",
+    "#facc15", "#60a5fa", "#2dd4bf", "#e879f9", "#fb7185", "#f97316", "#a3e635"
+  ];
+
+  // City preset dictionary for quick autocomplete when friends build their itinerary
+  var CITY_PRESETS = [
+    { name: "New Delhi", lat: 28.6214, lng: 77.2148 },
+    { name: "Faridabad", lat: 28.4112, lng: 77.3132 },
+    { name: "Gurugram", lat: 28.4595, lng: 77.0266 },
+    { name: "Noida", lat: 28.5355, lng: 77.3910 },
+    { name: "Mumbai", lat: 19.0760, lng: 72.8777 },
+    { name: "Pune", lat: 18.5204, lng: 73.8567 },
+    { name: "Bengaluru", lat: 12.9716, lng: 77.5946 },
+    { name: "Hyderabad", lat: 17.3850, lng: 78.4867 },
+    { name: "Chennai", lat: 13.0827, lng: 80.2707 },
+    { name: "Kanchipuram", lat: 12.8342, lng: 79.7036 },
+    { name: "Mahabalipuram", lat: 12.6269, lng: 80.1927 },
+    { name: "Kolkata", lat: 22.5726, lng: 88.3639 },
+    { name: "Ahmedabad", lat: 23.0225, lng: 72.5714 },
+    { name: "Jaipur", lat: 26.9124, lng: 75.7873 },
+    { name: "Udaipur", lat: 24.5854, lng: 73.7125 },
+    { name: "Jodhpur", lat: 26.2389, lng: 73.0243 },
+    { name: "Bhopal", lat: 23.2599, lng: 77.4126 },
+    { name: "Indore", lat: 22.7196, lng: 75.8577 },
+    { name: "Goa", lat: 15.2993, lng: 74.1240 },
+    { name: "Kochi", lat: 9.9312, lng: 76.2673 },
+    { name: "Munnar", lat: 10.0889, lng: 77.0595 },
+    { name: "Ooty", lat: 11.4102, lng: 76.6950 },
+    { name: "Mysuru", lat: 12.2958, lng: 76.6394 },
+    { name: "Pondicherry", lat: 11.9416, lng: 79.8083 },
+    { name: "Madurai", lat: 9.9252, lng: 78.1198 },
+    { name: "Chandigarh", lat: 30.7333, lng: 76.7794 },
+    { name: "Amritsar", lat: 31.6340, lng: 74.8723 },
+    { name: "Shimla", lat: 31.1048, lng: 77.1734 },
+    { name: "Kufri", lat: 31.0979, lng: 77.2678 },
+    { name: "Narkanda", lat: 31.2548, lng: 77.4613 },
+    { name: "Manali", lat: 32.2396, lng: 77.1887 },
+    { name: "Hampta Pass", lat: 31.9630, lng: 77.4533 },
+    { name: "Chandratal", lat: 32.4825, lng: 77.6146 },
+    { name: "Kasol", lat: 32.0100, lng: 77.3150 },
+    { name: "Dharamshala", lat: 32.2190, lng: 76.3234 },
+    { name: "Leh", lat: 34.1526, lng: 77.5771 },
+    { name: "Srinagar", lat: 34.0837, lng: 74.7973 },
+    { name: "Rishikesh", lat: 30.0869, lng: 78.2676 },
+    { name: "Dehradun", lat: 30.3165, lng: 78.0322 },
+    { name: "Mussoorie", lat: 30.4598, lng: 78.0644 },
+    { name: "Nainital", lat: 29.3919, lng: 79.4542 },
+    { name: "Agra", lat: 27.1767, lng: 78.0081 },
+    { name: "Mathura", lat: 27.4924, lng: 77.6737 },
+    { name: "Hathras", lat: 27.6000, lng: 78.0500 },
+    { name: "Lucknow", lat: 26.8467, lng: 80.9462 },
+    { name: "Varanasi", lat: 25.3176, lng: 82.9739 },
+    { name: "Kanpur", lat: 26.4499, lng: 80.3319 },
+    { name: "Nagpur", lat: 21.1458, lng: 79.0882 },
+    { name: "Surat", lat: 21.1702, lng: 72.8311 },
+    { name: "Guwahati", lat: 26.1445, lng: 91.7362 },
+    { name: "Darjeeling", lat: 27.0410, lng: 88.2663 },
+    { name: "Gangtok", lat: 27.3389, lng: 88.6065 },
+    { name: "Visakhapatnam", lat: 17.6868, lng: 83.2185 },
+    { name: "Dubai", lat: 25.2048, lng: 55.2708 },
+    { name: "Singapore", lat: 1.3521, lng: 103.8198 },
+    { name: "Bangkok", lat: 13.7563, lng: 100.5018 },
+    { name: "Bali", lat: -8.3405, lng: 115.0920 },
+    { name: "Tokyo", lat: 35.6762, lng: 139.6503 },
+    { name: "London", lat: 51.5074, lng: -0.1278 },
+    { name: "Paris", lat: 48.8566, lng: 2.3522 },
+    { name: "Zurich", lat: 47.3769, lng: 8.5417 },
+    { name: "Rome", lat: 41.9028, lng: 12.4964 },
+    { name: "New York", lat: 40.7128, lng: -74.0060 },
+    { name: "San Francisco", lat: 37.7749, lng: -122.4194 },
+    { name: "Sydney", lat: -33.8688, lng: 151.2093 }
+  ];
+
+  // Simplified world landmass polygons [lng, lat] for crisp offline / CORS fallback
+  var WORLD_POLYS = [
+    // India detailed outline
+    [[68.1,23.7],[69.0,22.2],[70.2,20.8],[72.6,21.5],[72.8,19.1],[73.5,16.0],[74.8,13.1],[76.2,9.9],[77.5,8.1],[79.2,9.2],[80.2,13.1],[80.3,15.8],[82.4,17.0],[84.8,19.2],[87.0,21.5],[88.8,21.7],[89.0,24.2],[89.8,26.1],[92.1,26.1],[92.9,24.1],[94.5,24.5],[96.2,27.2],[97.3,28.1],[95.5,29.1],[92.2,27.9],[88.9,27.3],[88.1,27.9],[85.8,26.7],[81.5,28.7],[78.9,31.2],[78.5,32.7],[79.5,34.4],[76.2,35.6],[74.5,34.8],[74.0,32.8],[73.9,30.0],[70.8,27.9],[69.5,25.5],[68.1,23.7]],
+    // Sri Lanka
+    [[80.0,9.8],[80.9,8.9],[81.8,7.4],[81.3,6.1],[80.1,6.0],[79.7,7.5],[80.0,9.8]],
+    // Eurasia (simplified outside India)
+    [[-9.5,37.0],[-9.0,43.0],[-2.0,43.4],[2.5,51.0],[8.5,54.0],[10.0,57.5],[5.5,60.5],[15.0,68.5],[28.0,70.5],[42.0,67.5],[60.0,70.0],[85.0,73.5],[125.0,72.5],[165.0,67.5],[170.0,62.0],[142.0,54.0],[135.0,43.5],[129.0,35.2],[122.0,39.5],[122.2,31.2],[119.5,24.0],[110.0,20.0],[108.5,12.0],[104.5,10.0],[100.5,13.5],[101.2,2.0],[103.8,1.3],[99.5,7.0],[96.5,16.5],[92.2,21.5],[89.0,21.7],[88.8,26.5],[80.0,29.5],[75.0,35.0],[71.0,31.0],[68.0,23.8],[61.5,25.2],[56.5,26.2],[50.0,29.5],[48.5,29.0],[59.5,22.0],[52.0,15.5],[43.5,12.6],[35.0,29.5],[36.0,36.5],[26.5,40.0],[23.5,38.0],[18.5,40.5],[13.5,45.5],[16.0,40.0],[12.0,42.0],[5.0,43.5],[-1.0,36.7],[-9.5,37.0]],
+    // UK
+    [[-5.5,50.2],[1.7,51.2],[1.5,53.0],[-2.0,57.5],[-5.8,58.5],[-6.2,54.5],[-5.5,50.2]],
+    // Japan
+    [[130.0,31.5],[135.5,33.5],[140.5,35.5],[141.5,41.0],[145.0,44.0],[141.0,44.0],[137.0,37.5],[131.0,34.0],[130.0,31.5]],
+    // Africa
+    [[-17.2,14.8],[-13.5,9.5],[-5.0,5.2],[9.5,4.0],[12.2,-6.0],[14.5,-22.0],[18.4,-34.2],[25.5,-33.9],[33.0,-25.5],[40.0,-15.0],[41.0,-2.0],[51.2,11.8],[43.5,12.2],[38.0,21.5],[32.5,31.2],[22.0,32.5],[10.5,37.0],[-5.8,35.8],[-10.0,30.0],[-17.2,14.8]],
+    // Madagascar
+    [[44.2,-25.0],[47.0,-25.0],[50.2,-15.5],[49.2,-12.0],[45.5,-16.5],[44.2,-25.0]],
+    // Australia
+    [[113.8,-22.0],[122.0,-17.0],[131.0,-12.0],[136.5,-12.5],[142.5,-11.0],[148.5,-19.5],[153.5,-28.0],[150.0,-37.5],[141.0,-38.0],[130.0,-32.0],[115.0,-34.5],[113.8,-22.0]],
+    // Indonesia (major islands rough)
+    [[95.5,5.5],[105.5,-5.8],[103.5,-5.5],[95.5,5.5]],
+    [[106.0,-6.2],[114.5,-8.5],[114.0,-7.5],[106.0,-6.2]],
+    [[109.5,1.5],[117.5,5.0],[118.5,-3.0],[111.0,-3.5],[109.5,1.5]],
+    // North America
+    [[-166.0,65.0],[-142.0,69.5],[-115.0,69.0],[-90.0,67.0],[-65.0,60.0],[-55.0,47.0],[-70.0,42.0],[-76.0,35.0],[-80.5,25.5],[-83.0,30.0],[-97.0,26.0],[-90.0,21.0],[-83.0,9.5],[-78.0,8.5],[-85.0,11.0],[-96.0,16.0],[-106.0,22.0],[-114.0,31.0],[-124.5,41.0],[-125.0,49.0],[-138.0,59.0],[-155.0,57.5],[-166.0,65.0]],
+    // Greenland
+    [[-52.0,60.0],[-42.0,60.5],[-22.0,70.5],[-20.0,81.0],[-55.0,81.5],[-70.0,76.0],[-52.0,60.0]],
+    // South America
+    [[-78.0,9.5],[-62.0,10.5],[-50.0,1.5],[-35.0,-6.0],[-39.0,-15.0],[-48.0,-26.0],[-57.0,-38.0],[-67.0,-54.5],[-74.0,-52.0],[-72.5,-35.0],[-71.0,-18.0],[-81.0,-5.0],[-78.0,9.5]]
+  ];
+
+  // Simplified mountain ridge centers for offline shaded relief
+  var RELIEF_RIDGES = [
+    { lat: 33.0, lng: 76.5, rDeg: 4.5, alpha: 0.25 },
+    { lat: 30.8, lng: 78.2, rDeg: 4.0, alpha: 0.22 },
+    { lat: 28.5, lng: 83.5, rDeg: 4.5, alpha: 0.22 },
+    { lat: 27.9, lng: 89.0, rDeg: 4.0, alpha: 0.18 },
+    { lat: 32.0, lng: 85.0, rDeg: 7.0, alpha: 0.16 },
+    { lat: 15.0, lng: 74.2, rDeg: 3.5, alpha: 0.12 },
+    { lat: 11.2, lng: 76.7, rDeg: 2.5, alpha: 0.14 },
+    { lat: 22.8, lng: 77.2, rDeg: 3.2, alpha: 0.08 }
+  ];
+
+  // ==================== STATE ====================
+  var STORAGE_KEY = "travel_timeline_studio_v4";
+  var state = loadInitialState();
+  var isPlaying = false;
+  var isRecording = false;
+  var mediaRecorder = null;
+  var recordedChunks = [];
+  var currentTimeSec = 0;
+  var speedMult = 1.0;
+  var lastFrameTs = 0;
+  var rafId = null;
+  var openTripIdx = -1;
+  var canvasTainted = false;
+
+  var opts = {
+    satellite: true,
+    darkGrade: true,
+    labels: true,
+    arcs: true,
+    spotlight: true,
+    finalePill: true
+  };
+
+  function loadInitialState() {
+    var saved = safeGetStorage(STORAGE_KEY);
+    if (saved) {
+      try {
+        var parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.trips)) return parsed;
+      } catch (err) {}
+    }
+    return deepClone(SAMPLE_FRIENDS_DATA);
+  }
+  function saveState() {
+    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // ==================== MATH & GEO ====================
+  function toRad(d) { return d * Math.PI / 180; }
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    var R = 6371.0;
+    var p1 = toRad(lat1);
+    var p2 = toRad(lat2);
+    var dp = toRad(lat2 - lat1);
+    var dl = toRad(lng2 - lng1);
+    var a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+            Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    if (a > 1) a = 1;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function formatKm(km) {
+    return Math.round(km).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function clamp(v, mn, mx) {
+    return v < mn ? mn : (v > mx ? mx : v);
+  }
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // Web Mercator projection helpers (world size = 256 * 2^zoom)
+  function lngToX(lng, zoom) {
+    return ((lng + 180) / 360) * 256 * Math.pow(2, zoom);
+  }
+  function latToY(lat, zoom) {
+    var cl = clamp(lat, -85.0511, 85.0511);
+    var sin = Math.sin(toRad(cl));
+    var y = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+    return y * 256 * Math.pow(2, zoom);
+  }
+  function project(lat, lng, camLat, camLng, camZoom, w, h) {
+    var cx = lngToX(camLng, camZoom);
+    var cy = latToY(camLat, camZoom);
+    return {
+      x: (lngToX(lng, camZoom) - cx) + w / 2,
+      y: (latToY(lat, camZoom) - cy) + h / 2
+    };
+  }
+
+  // ==================== BUILD TIMELINE SEGMENTS ====================
+  var compiled = { trips: [], totalKm: 0, totalDuration: 62, drawEnd: 54, bounds: null };
+
+  function buildPolylineForTrip(trip) {
+    var stops = trip.stops || [];
+    var pts = [];
+    var cumKm = 0;
+    for (var i = 0; i < stops.length; i++) {
+      var s = stops[i];
+      if (i === 0) {
+        pts.push({
+          lat: Number(s.lat), lng: Number(s.lng), cumKm: 0,
+          name: s.name || "", showLabel: !!s.showLabel, isStop: true
+        });
+      } else {
+        var p = stops[i - 1];
+        var segKm = haversineKm(Number(p.lat), Number(p.lng), Number(s.lat), Number(s.lng));
+        var useArc = opts.arcs && trip.mode === "flight" && segKm > 350;
+        var steps = useArc ? 28 : Math.max(1, Math.min(20, Math.ceil(segKm / 140)));
+        // Perpendicular offset for graceful aerial curve on long flight legs
+        var dLat = Number(s.lat) - Number(p.lat);
+        var dLng = Number(s.lng) - Number(p.lng);
+        var distDeg = Math.sqrt(dLat * dLat + dLng * dLng) || 1;
+        var nx = -dLat / distDeg;
+        var ny = dLng / distDeg;
+        var arcMag = useArc ? Math.min(2.6, distDeg * 0.14) : 0;
+
+        for (var k = 1; k <= steps; k++) {
+          var u = k / steps;
+          var curve = arcMag * Math.sin(Math.PI * u);
+          var lat = Number(p.lat) + dLat * u + ny * curve;
+          var lng = Number(p.lng) + dLng * u + nx * curve;
+          var stepKm = segKm / steps;
+          cumKm += stepKm;
+          var isEnd = (k === steps);
+          pts.push({
+            lat: lat,
+            lng: lng,
+            cumKm: cumKm,
+            name: isEnd ? (s.name || "") : "",
+            showLabel: isEnd ? !!s.showLabel : false,
+            isStop: isEnd
+          });
+        }
+      }
+    }
+    return { pts: pts, km: cumKm };
+  }
+
+  function computeFitZoom(minLat, maxLat, minLng, maxLng, w, h, padFrac) {
+    var pad = padFrac || 0.72;
+    var latSpan = Math.max(0.08, maxLat - minLat);
+    var lngSpan = Math.max(0.08, maxLng - minLng);
+    for (var z = 9.5; z >= 1.5; z -= 0.1) {
+      var x1 = lngToX(minLng, z), x2 = lngToX(maxLng, z);
+      var y1 = latToY(maxLat, z), y2 = latToY(minLat, z);
+      if (Math.abs(x2 - x1) <= w * pad && Math.abs(y2 - y1) <= h * pad) {
+        return z;
+      }
+    }
+    return 1.5;
+  }
+
+  function compileTimeline() {
+    var totalDur = Number(state.durationSeconds) || 62;
+    var drawEnd = totalDur * 0.86;
+    var trips = state.trips || [];
+    var compiledTrips = [];
+    var grandKm = 0;
+    var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+
+    // Weight duration gently so longer/spotlight trips get calm, unhurried screen time
+    var weights = [];
+    var weightSum = 0;
+    for (var i = 0; i < trips.length; i++) {
+      var t = trips[i];
+      if (!t.stops || t.stops.length < 2) {
+        weights.push(0);
+        continue;
+      }
+      var poly = buildPolylineForTrip(t);
+      var wgt = 1.0 + Math.min(1.6, poly.km / 1400) + (t.spotlight ? 0.9 : 0);
+      weights.push(wgt);
+      weightSum += wgt;
+    }
+
+    var cursor = 0;
+    for (var j = 0; j < trips.length; j++) {
+      var tr = trips[j];
+      if (!tr.stops || tr.stops.length < 2) continue;
+      var built = buildPolylineForTrip(tr);
+      var tMinLat = 90, tMaxLat = -90, tMinLng = 180, tMaxLng = -180;
+      for (var p = 0; p < built.pts.length; p++) {
+        var pt = built.pts[p];
+        if (pt.lat < tMinLat) tMinLat = pt.lat;
+        if (pt.lat > tMaxLat) tMaxLat = pt.lat;
+        if (pt.lng < tMinLng) tMinLng = pt.lng;
+        if (pt.lng > tMaxLng) tMaxLng = pt.lng;
+        if (pt.lat < minLat) minLat = pt.lat;
+        if (pt.lat > maxLat) maxLat = pt.lat;
+        if (pt.lng < minLng) minLng = pt.lng;
+        if (pt.lng > maxLng) maxLng = pt.lng;
+      }
+      var segDur = weightSum > 0 ? (weights[j] / weightSum) * drawEnd : 0;
+      var fitZ = computeFitZoom(tMinLat, tMaxLat, tMinLng, tMaxLng, 1080, 1920, 0.72);
+      var targetZ = (opts.spotlight && tr.spotlight)
+        ? Math.max(fitZ, Number(tr.spotlightZoom) || 8.6)
+        : clamp(fitZ, 3.0, 8.2);
+
+      // Focus spotlight center on local cluster if spotlight trip
+      var cLat = (tMinLat + tMaxLat) / 2;
+      var cLng = (tMinLng + tMaxLng) / 2;
+      if (opts.spotlight && tr.spotlight && tr.stops.length >= 3) {
+        // Focus on farthest named stops from home
+        var fLat = 0, fLng = 0, fCnt = 0;
+        var hLat = Number(state.homeLat) || 19.076;
+        var hLng = Number(state.homeLng) || 72.8777;
+        for (var q = 0; q < tr.stops.length; q++) {
+          var st = tr.stops[q];
+          if (haversineKm(hLat, hLng, Number(st.lat), Number(st.lng)) > 80) {
+            fLat += Number(st.lat);
+            fLng += Number(st.lng);
+            fCnt++;
+          }
+        }
+        if (fCnt > 0) {
+          cLat = fLat / fCnt;
+          cLng = fLng / fCnt;
+        }
+      }
+
+      compiledTrips.push({
+        raw: tr,
+        pts: built.pts,
+        km: built.km,
+        startKm: grandKm,
+        startSec: cursor,
+        endSec: cursor + segDur,
+        durSec: segDur,
+        centerLat: cLat,
+        centerLng: cLng,
+        fitZoom: targetZ,
+        tMinLat: tMinLat, tMaxLat: tMaxLat, tMinLng: tMinLng, tMaxLng: tMaxLng
+      });
+      grandKm += built.km;
+      cursor += segDur;
+    }
+
+    var bounds;
+    if (compiledTrips.length > 0) {
+      var padLat = (maxLat - minLat) * 0.14;
+      var padLng = (maxLng - minLng) * 0.14;
+      bounds = {
+        centerLat: (minLat + maxLat) / 2 + padLat * 0.25,
+        centerLng: (minLng + maxLng) / 2,
+        zoom: clamp(computeFitZoom(minLat - padLat, maxLat + padLat, minLng - padLng, maxLng + padLng, 1080, 1920, 0.78), 2.0, 7.6)
+      };
+    } else {
+      bounds = { centerLat: 22.0, centerLng: 78.5, zoom: 4.8 };
+    }
+
+    compiled = {
+      trips: compiledTrips,
+      totalKm: grandKm,
+      totalDuration: totalDur,
+      drawEnd: drawEnd,
+      bounds: bounds
+    };
+
+    updateHeaderSummary();
+    renderJumpChips();
+  }
+
+  // ==================== NASA BLUE MARBLE TILE CACHE ====================
+  var TILE_CACHE = {};
+  var TILE_ORDER = [];
+  var MAX_TILES = 360;
+  var tilesLoaded = 0;
+  var tilesFailed = 0;
+  var tilePill = document.getElementById("tilePill");
+
+  function updateTileStatus() {
+    if (!tilePill) return;
+    if (!opts.satellite) {
+      tilePill.textContent = "Map: Built-in Relief";
+      tilePill.className = "pill";
+      return;
+    }
+    if (tilesLoaded > 0 && !canvasTainted) {
+      tilePill.textContent = "Satellite: NASA Blue Marble (" + tilesLoaded + " tiles)";
+      tilePill.className = "pill live";
+    } else if (canvasTainted || (tilesFailed > 6 && tilesLoaded === 0)) {
+      tilePill.textContent = "Map: Built-in Relief (Offline/CORS)";
+      tilePill.className = "pill warn";
+    } else {
+      tilePill.textContent = "Satellite: Loading NASA Blue Marble...";
+      tilePill.className = "pill";
+    }
+  }
+
+  function getTile(z, x, y) {
+    var maxIdx = Math.pow(2, z);
+    if (y < 0 || y >= maxIdx) return null;
+    var wx = ((x % maxIdx) + maxIdx) % maxIdx;
+    var key = z + "/" + y + "/" + wx;
+    if (TILE_CACHE[key]) return TILE_CACHE[key];
+
+    var entry = { img: new Image(), ready: false, failed: false, z: z, x: wx, y: y };
+    entry.img.crossOrigin = "anonymous";
+    entry.img.onload = function() {
+      entry.ready = true;
+      tilesLoaded++;
+      updateTileStatus();
+      renderFrame(currentTimeSec);
+    };
+    entry.img.onerror = function() {
+      entry.failed = true;
+      tilesFailed++;
+      updateTileStatus();
+    };
+    // NASA GIBS BlueMarble_ShadedRelief_Bathymetry (EPSG:3857, GoogleMapsCompatible_Level8, levels 1..8)
+    entry.img.src = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/" + z + "/" + y + "/" + wx + ".jpeg";
+
+    TILE_CACHE[key] = entry;
+    TILE_ORDER.push(key);
+    if (TILE_ORDER.length > MAX_TILES) {
+      var oldKey = TILE_ORDER.shift();
+      delete TILE_CACHE[oldKey];
+    }
+    return entry;
+  }
+
+  function drawTiles(ctx, camLat, camLng, camZoom, w, h) {
+    if (!opts.satellite) return;
+    // Clamp native NASA GIBS zoom to 1..8 (skipping z=0 known blank issue)
+    var tileZ = clamp(Math.round(camZoom), 1, 8);
+    var scale = Math.pow(2, camZoom - tileZ);
+    var tilePx = 256 * scale;
+    var worldCx = lngToX(camLng, tileZ);
+    var worldCy = latToY(camLat, tileZ);
+    var halfW = (w / 2) / scale;
+    var halfH = (h / 2) / scale;
+
+    var minTx = Math.floor((worldCx - halfW) / 256);
+    var maxTx = Math.floor((worldCx + halfW) / 256);
+    var minTy = Math.floor((worldCy - halfH) / 256);
+    var maxTy = Math.floor((worldCy + halfH) / 256);
+
+    ctx.imageSmoothingEnabled = true;
+    for (var tx = minTx; tx <= maxTx; tx++) {
+      for (var ty = minTy; ty <= maxTy; ty++) {
+        var entry = getTile(tileZ, tx, ty);
+        var sx = (tx * 256 - worldCx) * scale + w / 2;
+        var sy = (ty * 256 - worldCy) * scale + h / 2;
+
+        if (entry && entry.ready) {
+          ctx.drawImage(entry.img, sx, sy, tilePx + 0.8, tilePx + 0.8);
+        } else if (tileZ > 1) {
+          // Graceful parent-tile upscale while loading
+          var pz = tileZ - 1;
+          var px = Math.floor(tx / 2);
+          var py = Math.floor(ty / 2);
+          var pKey = pz + "/" + py + "/" + (((px % Math.pow(2, pz)) + Math.pow(2, pz)) % Math.pow(2, pz));
+          var pEntry = TILE_CACHE[pKey];
+          if (pEntry && pEntry.ready) {
+            var qx = (tx & 1) * 128;
+            var qy = (ty & 1) * 128;
+            ctx.drawImage(pEntry.img, qx, qy, 128, 128, sx, sy, tilePx + 0.8, tilePx + 0.8);
+          }
+        }
+      }
+    }
+  }
+
+  function preloadSpotlights() {
+    if (!opts.satellite) return;
+    // Pre-warm level 5 India & level 8 key spotlight tiles
+    getTile(5, 22, 13); getTile(5, 23, 13); getTile(5, 22, 14); getTile(5, 23, 14);
+    var trips = state.trips || [];
+    for (var i = 0; i < trips.length; i++) {
+      var t = trips[i];
+      if (t.spotlight && t.stops && t.stops.length > 0) {
+        var mid = t.stops[Math.floor(t.stops.length / 2)];
+        var tz = 8;
+        var tx = Math.floor(lngToX(Number(mid.lng), tz) / 256);
+        var ty = Math.floor(latToY(Number(mid.lat), tz) / 256);
+        getTile(tz, tx, ty);
+      }
+    }
+  }
+
+  // ==================== FALLBACK VECTOR RELIEF MAP ====================
+  function drawFallbackMap(ctx, camLat, camLng, camZoom, w, h) {
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#081426");
+    grad.addColorStop(0.5, "#0d223d");
+    grad.addColorStop(1, "#07101f");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle lat/lng grid
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+    ctx.lineWidth = 1;
+    var step = camZoom >= 7 ? 2 : (camZoom >= 5 ? 5 : 15);
+    for (var lat = -60; lat <= 75; lat += step) {
+      var p1 = project(lat, -180, camLat, camLng, camZoom, w, h);
+      if (p1.y >= -20 && p1.y <= h + 20) {
+        ctx.beginPath();
+        ctx.moveTo(0, p1.y);
+        ctx.lineTo(w, p1.y);
+        ctx.stroke();
+      }
+    }
+    for (var lng = -180; lng <= 180; lng += step) {
+      var p2 = project(0, lng, camLat, camLng, camZoom, w, h);
+      if (p2.x >= -20 && p2.x <= w + 20) {
+        ctx.beginPath();
+        ctx.moveTo(p2.x, 0);
+        ctx.lineTo(p2.x, h);
+        ctx.stroke();
+      }
+    }
+
+    // Draw continents + India landmass
+    ctx.lineJoin = "round";
+    for (var i = 0; i < WORLD_POLYS.length; i++) {
+      var poly = WORLD_POLYS[i];
+      ctx.beginPath();
+      for (var k = 0; k < poly.length; k++) {
+        var pt = project(poly[k][1], poly[k][0], camLat, camLng, camZoom, w, h);
+        if (k === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = (i === 0) ? "#1d2c3b" : "#162435";
+      ctx.fill();
+      ctx.strokeStyle = (i === 0) ? "rgba(125, 211, 252, 0.28)" : "rgba(148, 163, 184, 0.20)";
+      ctx.lineWidth = (i === 0) ? 2.2 : 1.4;
+      ctx.stroke();
+    }
+
+    // Subtle topographic ridge shading
+    for (var r = 0; r < RELIEF_RIDGES.length; r++) {
+      var rg = RELIEF_RIDGES[r];
+      var center = project(rg.lat, rg.lng, camLat, camLng, camZoom, w, h);
+      var edge = project(rg.lat, rg.lng + rg.rDeg, camLat, camLng, camZoom, w, h);
+      var rad = Math.max(20, Math.abs(edge.x - center.x));
+      var g = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, rad);
+      g.addColorStop(0, "rgba(226, 232, 240, " + rg.alpha + ")");
+      g.addColorStop(1, "rgba(226, 232, 240, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // ==================== CAMERA & FRAME EVALUATION ====================
+  function getCameraAndProgress(tSec) {
+    var trips = compiled.trips;
+    if (trips.length === 0) {
+      return {
+        camLat: 22.5, camLng: 78.5, camZoom: 4.7,
+        activeIdx: -1, activeLocalT: 0, totalKmShown: 0,
+        monthLabel: String(state.year || 2026), dot: null, currentTripKm: 0,
+        isFinale: false, finaleAlpha: 0
+      };
+    }
+
+    var drawEnd = compiled.drawEnd;
+    var totalDur = compiled.totalDuration;
+    if (tSec >= drawEnd) {
+      // Smooth finale zoom-out to show every route
+      var fProg = clamp((tSec - drawEnd) / Math.max(0.1, totalDur - drawEnd), 0, 1);
+      var fe = easeInOutCubic(Math.min(1, fProg * 1.45));
+      var last = trips[trips.length - 1];
+      return {
+        camLat: lerp(last.centerLat, compiled.bounds.centerLat, fe),
+        camLng: lerp(last.centerLng, compiled.bounds.centerLng, fe),
+        camZoom: lerp(last.fitZoom, compiled.bounds.zoom, fe),
+        activeIdx: trips.length,
+        activeLocalT: 1,
+        totalKmShown: compiled.totalKm,
+        monthLabel: String(state.year || 2026),
+        dot: null,
+        currentTripKm: 0,
+        isFinale: true,
+        finaleAlpha: clamp((fProg - 0.15) * 2.5, 0, 1)
+      };
+    }
+
+    // Find active trip
+    var idx = 0;
+    for (var i = 0; i < trips.length; i++) {
+      if (tSec >= trips[i].startSec && tSec <= trips[i].endSec) {
+        idx = i;
+        break;
+      }
+      if (tSec > trips[i].endSec) idx = i;
+    }
+
+    var cur = trips[idx];
+    var localT = cur.durSec > 0 ? clamp((tSec - cur.startSec) / cur.durSec, 0, 1) : 1;
+    // Slight hold at start & end of each spotlight trip
+    var drawT = (opts.spotlight && cur.raw.spotlight)
+      ? clamp((localT - 0.08) / 0.80, 0, 1)
+      : clamp(localT / 0.92, 0, 1);
+    var easedDraw = easeInOutCubic(drawT);
+
+    // Find moving white dot position along active polyline
+    var curTripKm = cur.km * easedDraw;
+    var dot = cur.pts[0];
+    for (var k = 1; k < cur.pts.length; k++) {
+      if (cur.pts[k].cumKm >= curTripKm) {
+        var p0 = cur.pts[k - 1];
+        var p1 = cur.pts[k];
+        var seg = Math.max(0.0001, p1.cumKm - p0.cumKm);
+        var u = clamp((curTripKm - p0.cumKm) / seg, 0, 1);
+        dot = {
+          lat: lerp(p0.lat, p1.lat, u),
+          lng: lerp(p0.lng, p1.lng, u)
+        };
+        break;
+      }
+      dot = cur.pts[k];
+    }
+
+    // Smooth camera pan/zoom from previous trip center toward active trip/dot
+    var prev = idx > 0 ? trips[idx - 1] : null;
+    var prevLat = prev ? prev.centerLat : cur.centerLat;
+    var prevLng = prev ? prev.centerLng : cur.centerLng;
+    var prevZoom = prev ? prev.fitZoom : Math.max(4.6, cur.fitZoom - 0.9);
+    var camBlend = easeInOutCubic(clamp(localT / 0.42, 0, 1));
+
+    var baseLat = lerp(prevLat, cur.centerLat, camBlend);
+    var baseLng = lerp(prevLng, cur.centerLng, camBlend);
+    var baseZoom = lerp(prevZoom, cur.fitZoom, camBlend);
+
+    // Gentle follow blend toward the moving dot (subtle, never jerky!)
+    var followMix = (opts.spotlight && cur.raw.spotlight) ? 0.28 : 0.22;
+    var camLat = lerp(baseLat, dot.lat, followMix * easeInOutCubic(clamp(localT * 1.4, 0, 1)));
+    var camLng = lerp(baseLng, dot.lng, followMix * easeInOutCubic(clamp(localT * 1.4, 0, 1)));
+
+    return {
+      camLat: camLat,
+      camLng: camLng,
+      camZoom: baseZoom,
+      activeIdx: idx,
+      activeLocalT: drawT,
+      totalKmShown: cur.startKm + curTripKm,
+      monthLabel: cur.raw.month || String(state.year || 2026),
+      dot: dot,
+      currentTripKm: curTripKm,
+      isFinale: false,
+      finaleAlpha: 0
+    };
+  }
+
+  // ==================== COLLISION-FREE LABEL ENGINE ====================
+  function rectsOverlap(a, b) {
+    return !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
+  }
+
+  // ==================== MAIN CANVAS RENDER ====================
+  var canvas = document.getElementById("stage");
+  var ctx = canvas.getContext("2d");
+
+  function renderFrame(tSec) {
+    var w = 1080, h = 1920;
+    var info = getCameraAndProgress(tSec);
+
+    // 1. Offline relief map base (guarantees zero blank frame immediately)
+    drawFallbackMap(ctx, info.camLat, info.camLng, info.camZoom, w, h);
+
+    // 2. Real NASA Blue Marble Shaded Relief tiles on top
+    drawTiles(ctx, info.camLat, info.camLng, info.camZoom, w, h);
+
+    // 3. Dark atmospheric grade & vignette so routes + white labels pop
+    if (opts.darkGrade) {
+      ctx.fillStyle = "rgba(5, 10, 20, 0.34)";
+      ctx.fillRect(0, 0, w, h);
+
+      var vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, h * 0.65);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(3,7,18,0.58)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft top scrim behind HUD text
+      var topScrim = ctx.createLinearGradient(0, 0, 0, 390);
+      topScrim.addColorStop(0, "rgba(3,7,18,0.78)");
+      topScrim.addColorStop(1, "rgba(3,7,18,0)");
+      ctx.fillStyle = topScrim;
+      ctx.fillRect(0, 0, w, 390);
+    }
+
+    var trips = compiled.trips;
+    if (trips.length === 0) {
+      // Empty state message inside video frame
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 44px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(state.title || "My Travel Timeline", w / 2, h / 2 - 20);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Add a trip in Edit Itinerary to start", w / 2, h / 2 + 34);
+      updatePlaybackUI(tSec, info);
+      return;
+    }
+
+    var usedRects = [
+      // Reserve top-center HUD band so city labels never overlap title/counter
+      { x: 120, y: 40, w: w - 240, h: 310 }
+    ];
+
+    // 4. Draw completed trips (thinner, dark outline underneath)
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (var i = 0; i < trips.length; i++) {
+      if (i > info.activeIdx && !info.isFinale) break;
+      var tr = trips[i];
+      var isCur = (!info.isFinale && i === info.activeIdx);
+      if (isCur) continue; // draw active trip on top!
+
+      var pts = tr.pts;
+      if (pts.length < 2) continue;
+
+      ctx.beginPath();
+      for (var k = 0; k < pts.length; k++) {
+        var sp = project(pts[k].lat, pts[k].lng, info.camLat, info.camLng, info.camZoom, w, h);
+        if (k === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+      }
+      // Dark casing
+      ctx.strokeStyle = "rgba(3, 7, 18, 0.85)";
+      ctx.lineWidth = info.isFinale ? 10 : 8.5;
+      ctx.stroke();
+      // Colored line (thinner than active route)
+      ctx.globalAlpha = info.isFinale ? 0.90 : 0.68;
+      ctx.strokeStyle = tr.raw.color || "#38bdf8";
+      ctx.lineWidth = info.isFinale ? 5.5 : 4.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+    }
+
+    // 5. Draw active trip (thick bright line with dark outline + white dot + "+km")
+    var dotScreen = null;
+    if (!info.isFinale && info.activeIdx >= 0 && info.activeIdx < trips.length) {
+      var curTrip = trips[info.activeIdx];
+      var cPts = curTrip.pts;
+      var maxKm = info.currentTripKm;
+      ctx.beginPath();
+      var moved = false;
+      for (var j = 0; j < cPts.length; j++) {
+        var cp = cPts[j];
+        if (cp.cumKm > maxKm && j > 0) break;
+        var pp = project(cp.lat, cp.lng, info.camLat, info.camLng, info.camZoom, w, h);
+        if (!moved) { ctx.moveTo(pp.x, pp.y); moved = true; }
+        else ctx.lineTo(pp.x, pp.y);
+      }
+      if (info.dot) {
+        dotScreen = project(info.dot.lat, info.dot.lng, info.camLat, info.camLng, info.camZoom, w, h);
+        if (moved) ctx.lineTo(dotScreen.x, dotScreen.y);
+      }
+      if (moved) {
+        // Dark outline casing
+        ctx.strokeStyle = "rgba(2, 6, 18, 0.95)";
+        ctx.lineWidth = 20;
+        ctx.stroke();
+
+        // Subtle outer glow
+        ctx.save();
+        ctx.shadowColor = curTrip.raw.color || "#38bdf8";
+        ctx.shadowBlur = 22;
+        ctx.strokeStyle = curTrip.raw.color || "#38bdf8";
+        ctx.lineWidth = 11.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Highlight glowing destination pins on active spotlight trip
+      if (opts.spotlight && curTrip.raw.spotlight) {
+        for (var spIdx = 0; spIdx < cPts.length; spIdx++) {
+          var spt = cPts[spIdx];
+          if (spt.isStop && spt.showLabel && spt.cumKm <= maxKm + 25) {
+            var pPos = project(spt.lat, spt.lng, info.camLat, info.camLng, info.camZoom, w, h);
+            ctx.beginPath();
+            ctx.arc(pPos.x, pPos.y, 13, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.20)";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(pPos.x, pPos.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = curTrip.raw.color || "#38bdf8";
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Moving white dot & "+km" directly underneath
+      if (dotScreen) {
+        ctx.save();
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.arc(dotScreen.x, dotScreen.y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(2,6,18,0.9)";
+        ctx.beginPath();
+        ctx.arc(dotScreen.x, dotScreen.y, 15, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Reserve dot bounding box so city labels avoid it
+        usedRects.push({ x: dotScreen.x - 85, y: dotScreen.y - 30, w: 170, h: 112 });
+
+        var plusTxt = "+" + formatKm(info.currentTripKm) + " km";
+        ctx.font = "800 32px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        var tw = ctx.measureText(plusTxt).width;
+        var px = clamp(dotScreen.x, tw / 2 + 24, w - tw / 2 - 24);
+        var py = clamp(dotScreen.y + 56, 360, h - 80);
+
+        // Dark pill backing for razor legibility
+        ctx.fillStyle = "rgba(4, 9, 20, 0.76)";
+        roundRect(ctx, px - tw / 2 - 14, py - 27, tw + 28, 38, 19);
+        ctx.fill();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(plusTxt, px, py + 2);
+      }
+    }
+
+    // 6. Non-overlapping white city names near the route
+    if (opts.labels) {
+      var labelCandidates = [];
+      // Active trip labels get highest priority
+      if (!info.isFinale && info.activeIdx >= 0 && info.activeIdx < trips.length) {
+        var at = trips[info.activeIdx];
+        for (var ai = 0; ai < at.pts.length; ai++) {
+          var apt = at.pts[ai];
+          if (apt.showLabel && apt.name && apt.cumKm <= info.currentTripKm + 15) {
+            labelCandidates.push({ name: apt.name, lat: apt.lat, lng: apt.lng, prio: 3 });
+          }
+        }
+      }
+      // Home city pin
+      if (state.homeCity) {
+        labelCandidates.push({
+          name: state.homeCity,
+          lat: Number(state.homeLat) || 19.076,
+          lng: Number(state.homeLng) || 72.8777,
+          prio: 2
+        });
+      }
+      // Past/finale route stops
+      for (var li = 0; li < trips.length; li++) {
+        if (li > info.activeIdx && !info.isFinale) break;
+        var lt = trips[li];
+        for (var lk = 0; lk < lt.pts.length; lk++) {
+          var lpt = lt.pts[lk];
+          if (lpt.showLabel && lpt.name) {
+            labelCandidates.push({ name: lpt.name, lat: lpt.lat, lng: lpt.lng, prio: 1 });
+          }
+        }
+      }
+
+      labelCandidates.sort(function(a, b) { return b.prio - a.prio; });
+      var seenNames = {};
+      var offsets = [[0, -24], [0, 32], [20, -18], [-20, -18], [22, 22], [-22, 22]];
+
+      ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+
+      for (var lc = 0; lc < labelCandidates.length; lc++) {
+        var cand = labelCandidates[lc];
+        var nk = cand.name.toLowerCase();
+        if (seenNames[nk]) continue;
+        seenNames[nk] = true;
+
+        var cpos = project(cand.lat, cand.lng, info.camLat, info.camLng, info.camZoom, w, h);
+        if (cpos.x < 70 || cpos.x > w - 70 || cpos.y < 320 || cpos.y > h - 120) continue;
+
+        var mw = ctx.measureText(cand.name).width;
+        var mh = 34;
+        var placed = false;
+
+        for (var oi = 0; oi < offsets.length; oi++) {
+          var lx = cpos.x + offsets[oi][0];
+          var ly = cpos.y + offsets[oi][1];
+          var box = { x: lx - mw / 2 - 10, y: ly - mh + 6, w: mw + 20, h: mh + 4 };
+          if (box.x < 16 || box.x + box.w > w - 16 || box.y < 310 || box.y + box.h > h - 90) continue;
+
+          var hit = false;
+          for (var ui = 0; ui < usedRects.length; ui++) {
+            if (rectsOverlap(box, usedRects[ui])) { hit = true; break; }
+          }
+          if (!hit) {
+            usedRects.push(box);
+            // Tiny crisp pin dot
+            ctx.beginPath();
+            ctx.arc(cpos.x, cpos.y, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "rgba(3,7,18,0.85)";
+            ctx.stroke();
+
+            // Dark text halo + crisp white name
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = "rgba(3, 7, 18, 0.88)";
+            ctx.strokeText(cand.name, lx, ly);
+            ctx.fillStyle = cand.prio === 3 ? "#ffffff" : "rgba(241, 245, 249, 0.92)";
+            ctx.fillText(cand.name, lx, ly);
+            placed = true;
+            break;
+          }
+        }
+        if (placed) continue;
+      }
+    }
+
+    // 7. Top Center HUD (white): Big km, Month, Title
+    ctx.textAlign = "center";
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.65)";
+    ctx.shadowBlur = 18;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 94px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.fillText(formatKm(info.totalKmShown) + " km", w / 2, 168);
+
+    ctx.font = "600 42px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText(info.monthLabel, w / 2, 232);
+
+    ctx.font = "600 32px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.fillStyle = "rgba(226, 232, 240, 0.88)";
+    ctx.fillText(state.title || "My Travel Timeline 2026", w / 2, 286);
+    ctx.restore();
+
+    // 8. Finale zoom-out summary pill (bottom center)
+    if (info.isFinale && opts.finalePill && info.finaleAlpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = info.finaleAlpha;
+      var tripLabel = trips.length === 1 ? "1 Trip" : trips.length + " Trips";
+      var pillTxt = formatKm(compiled.totalKm) + " km  •  " + tripLabel;
+      ctx.font = "700 40px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      var ptw = ctx.measureText(pillTxt).width;
+      var boxW = ptw + 84;
+      var boxX = (w - boxW) / 2;
+      var boxY = h - 180;
+
+      ctx.fillStyle = "rgba(8, 15, 29, 0.86)";
+      roundRect(ctx, boxX, boxY, boxW, 84, 42);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(pillTxt, w / 2, boxY + 55);
+      ctx.restore();
+    }
+
+    updatePlaybackUI(tSec, info);
+  }
+
+  function roundRect(c, x, y, width, height, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + width - r, y);
+    c.quadraticCurveTo(x + width, y, x + width, y + r);
+    c.lineTo(x + width, y + height - r);
+    c.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    c.lineTo(x + r, y + height);
+    c.quadraticCurveTo(x, y + height, x, y + height - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  // ==================== ANIMATION LOOP ====================
+  function fmtMMSS(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var rem = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (rem < 10 ? "0" : "") + rem;
+  }
+
+  var scrubber = document.getElementById("scrubber");
+  var scrubTime = document.getElementById("scrubTime");
+  var scrubTrip = document.getElementById("scrubTrip");
+  var metaLeft = document.getElementById("metaLeft");
+  var metaRight = document.getElementById("metaRight");
+  var recProgressBg = document.getElementById("recProgressBg");
+  var recProgressFill = document.getElementById("recProgressFill");
+
+  function updatePlaybackUI(tSec, info) {
+    var td = compiled.totalDuration || 62;
+    var timeStr = fmtMMSS(tSec) + " / " + fmtMMSS(td);
+    scrubTime.textContent = timeStr;
+    metaRight.textContent = timeStr;
+    scrubber.value = Math.round((tSec / td) * 1000);
+
+    var lbl = "Ready";
+    if (info.isFinale) lbl = "Finale Overview • All Routes";
+    else if (info.activeIdx >= 0 && info.activeIdx < compiled.trips.length) {
+      lbl = compiled.trips[info.activeIdx].raw.name;
+    }
+    scrubTrip.textContent = lbl;
+    metaLeft.textContent = lbl;
+
+    if (isRecording) {
+      var pct = clamp((tSec / td) * 100, 0, 100);
+      recProgressFill.style.width = pct.toFixed(1) + "%";
+    }
+  }
+
+  function tick(ts) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    var dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+
+    if (isPlaying || isRecording) {
+      currentTimeSec += dt * (isRecording ? 1.0 : speedMult);
+      if (currentTimeSec >= compiled.totalDuration) {
+        currentTimeSec = compiled.totalDuration;
+        renderFrame(currentTimeSec);
+        if (isRecording) {
+          stopRecording();
+        } else {
+          isPlaying = false;
+          document.getElementById("btnPlay").textContent = "▶ Play";
+        }
+        rafId = null;
+        return;
+      }
+      renderFrame(currentTimeSec);
+      rafId = window.requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function startPlayback() {
+    if (currentTimeSec >= compiled.totalDuration - 0.05) currentTimeSec = 0;
+    isPlaying = true;
+    lastFrameTs = 0;
+    document.getElementById("btnPlay").textContent = "⏸ Pause";
+    if (!rafId) rafId = window.requestAnimationFrame(tick);
+  }
+  function pausePlayback() {
+    isPlaying = false;
+    document.getElementById("btnPlay").textContent = "▶ Play";
+  }
+
+  // ==================== VIDEO EXPORT (MediaRecorder) ====================
+  function pickSupportedMime() {
+    if (typeof window.MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+    var candidates = [
+      "video/mp4;codecs=avc1.42E01E",
+      "video/mp4",
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm"
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      try {
+        if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+      } catch (e) {}
+    }
+    return "";
+  }
+
+  var detectedMime = pickSupportedMime();
+  var codecInfo = document.getElementById("codecInfo");
+  function updateCodecLabel() {
+    var hasStream = typeof canvas.captureStream === "function";
+    if (!hasStream || typeof window.MediaRecorder === "undefined") {
+      codecInfo.textContent = "Video export is unavailable in this viewer. Open this HTML file in Chrome, Edge, Firefox, or Safari.";
+    } else if (detectedMime) {
+      var ext = detectedMime.indexOf("mp4") !== -1 ? "MP4" : "WebM";
+      codecInfo.textContent = "Ready to record 1080×1920 @ 30 fps (" + ext + " — " + detectedMime + ").";
+    } else {
+      codecInfo.textContent = "MediaRecorder available (browser default format).";
+    }
+  }
+
+  function showToast(id, msg, isErr) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = "block";
+    el.className = isErr ? "toast err" : "toast";
+    el.textContent = msg;
+    window.setTimeout(function() {
+      if (el.textContent === msg) el.style.display = "none";
+    }, 6500);
+  }
+
+  function startRecording() {
+    if (typeof canvas.captureStream !== "function" || typeof window.MediaRecorder === "undefined") {
+      showToast("exportToast", "Canvas video recording isn't supported in this viewer. Open index.html in Chrome/Edge/Firefox/Safari.", true);
+      return;
+    }
+    // Check for canvas tainting before starting
+    try {
+      canvas.toDataURL("image/png");
+    } catch (taintErr) {
+      canvasTainted = true;
+      updateTileStatus();
+      showToast("exportToast", "NASA satellite tiles blocked video export due to file:// CORS rules. Turn off 'NASA Blue Marble Satellite' or host via GitHub Pages / localhost.", true);
+      return;
+    }
+
+    recordedChunks = [];
+    var stream;
+    try {
+      stream = canvas.captureStream(30);
+    } catch (err) {
+      showToast("exportToast", "Could not start canvas stream: " + err.message, true);
+      return;
+    }
+    var recOpts = { videoBitsPerSecond: 8000000 };
+    if (detectedMime) recOpts.mimeType = detectedMime;
+
+    try {
+      mediaRecorder = new MediaRecorder(stream, recOpts);
+    } catch (err2) {
+      try {
+        mediaRecorder = new MediaRecorder(stream);
+      } catch (err3) {
+        showToast("exportToast", "MediaRecorder error: " + err3.message, true);
+        return;
+      }
+    }
+
+    mediaRecorder.ondataavailable = function(ev) {
+      if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+    };
+    mediaRecorder.onstop = function() {
+      var mime = (mediaRecorder && mediaRecorder.mimeType) ? mediaRecorder.mimeType : (detectedMime || "video/webm");
+      var ext = mime.indexOf("mp4") !== -1 ? "mp4" : "webm";
+      var blob = new Blob(recordedChunks, { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var safeTitle = (state.title || "travel-timeline-2026").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      a.href = url;
+      a.download = (safeTitle || "travel-timeline-2026") + "." + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
+      showToast("exportToast", "Downloaded " + a.download + " (" + (blob.size / (1024 * 1024)).toFixed(1) + " MB)!", false);
+    };
+
+    currentTimeSec = 0;
+    isRecording = true;
+    isPlaying = false;
+    lastFrameTs = 0;
+    document.getElementById("recBadge").style.display = "block";
+    document.getElementById("btnRecord").style.display = "none";
+    document.getElementById("btnStopRecord").style.display = "inline-flex";
+    recProgressBg.style.display = "block";
+    recProgressFill.style.width = "0%";
+    renderFrame(0);
+    mediaRecorder.start(250);
+    if (!rafId) rafId = window.requestAnimationFrame(tick);
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    isPlaying = false;
+    document.getElementById("recBadge").style.display = "none";
+    document.getElementById("btnRecord").style.display = "inline-flex";
+    document.getElementById("btnStopRecord").style.display = "none";
+    document.getElementById("btnPlay").textContent = "▶ Play";
+    recProgressBg.style.display = "none";
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      try { mediaRecorder.stop(); } catch (e) {}
+    }
+  }
+
+  // ==================== GOOGLE MAPS TIMELINE.JSON PARSER ====================
+  function parseGeoString(str) {
+    if (!str || typeof str !== "string") return null;
+    var m = str.replace("geo:", "").split(",");
+    if (m.length !== 2) return null;
+    var lat = parseFloat(m[0]);
+    var lng = parseFloat(m[1]);
+    if (isNaN(lat) || isNaN(lng)) return null;
+    return { lat: lat, lng: lng };
+  }
+
+  function parseGoogleTimelineJSON(rawObj, yearFilter, homeLat, homeLng, minKm) {
+    var points = [];
+    var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    function pushPt(tsMs, lat, lng, isFlight) {
+      if (isNaN(lat) || isNaN(lng) || isNaN(tsMs)) return;
+      var d = new Date(tsMs);
+      if (d.getFullYear() !== yearFilter) return;
+      points.push({ ts: tsMs, lat: lat, lng: lng, month: MONTH_NAMES[d.getMonth()], isFlight: !!isFlight });
+    }
+
+    var segments = null;
+    if (Array.isArray(rawObj)) {
+      segments = rawObj;
+    } else if (rawObj && Array.isArray(rawObj.semanticSegments)) {
+      segments = rawObj.semanticSegments;
+    }
+
+    if (segments) {
+      for (var i = 0; i < segments.length; i++) {
+        var seg = segments[i];
+        var baseMs = seg.startTime ? Date.parse(seg.startTime) : NaN;
+        if (seg.timelinePath && Array.isArray(seg.timelinePath)) {
+          for (var j = 0; j < seg.timelinePath.length; j++) {
+            var tp = seg.timelinePath[j];
+            var g = parseGeoString(tp.point);
+            var offMin = parseFloat(tp.durationMinutesOffsetFromStartTime || "0");
+            if (g && !isNaN(baseMs)) pushPt(baseMs + offMin * 60000, g.lat, g.lng, false);
+          }
+        }
+        if (seg.visit && seg.visit.topCandidate && seg.visit.topCandidate.placeLocation) {
+          var gv = parseGeoString(seg.visit.topCandidate.placeLocation);
+          if (gv && !isNaN(baseMs)) pushPt(baseMs, gv.lat, gv.lng, false);
+        }
+        if (seg.activity) {
+          var isFl = seg.activity.topCandidate && seg.activity.topCandidate.type === "flying";
+          var gs = parseGeoString(seg.activity.start);
+          var ge = parseGeoString(seg.activity.end);
+          var endMs = seg.endTime ? Date.parse(seg.endTime) : baseMs;
+          if (gs && !isNaN(baseMs)) pushPt(baseMs, gs.lat, gs.lng, isFl);
+          if (ge && !isNaN(endMs)) pushPt(endMs, ge.lat, ge.lng, isFl);
+        }
+      }
+    } else if (rawObj && Array.isArray(rawObj.locations)) {
+      // Legacy Records.json format
+      for (var l = 0; l < rawObj.locations.length; l++) {
+        var loc = rawObj.locations[l];
+        var lLat = (loc.latitudeE7 !== undefined) ? loc.latitudeE7 / 1e7 : NaN;
+        var lLng = (loc.longitudeE7 !== undefined) ? loc.longitudeE7 / 1e7 : NaN;
+        var ts = loc.timestamp ? Date.parse(loc.timestamp) : Number(loc.timestampMs);
+        pushPt(ts, lLat, lLng, false);
+      }
+    } else if (rawObj && Array.isArray(rawObj.timelineObjects)) {
+      // Legacy Semantic Location History format
+      for (var o = 0; o < rawObj.timelineObjects.length; o++) {
+        var obj = rawObj.timelineObjects[o];
+        if (obj.placeVisit && obj.placeVisit.location) {
+          var pl = obj.placeVisit.location;
+          var pTs = obj.placeVisit.duration ? Date.parse(obj.placeVisit.duration.startTimestamp) : NaN;
+          if (pl.latitudeE7 !== undefined) pushPt(pTs, pl.latitudeE7 / 1e7, pl.longitudeE7 / 1e7, false);
+        }
+        if (obj.activitySegment) {
+          var as = obj.activitySegment;
+          var aFl = as.activityType === "FLYING";
+          if (as.startLocation && as.startLocation.latitudeE7 !== undefined) {
+            pushPt(Date.parse(as.duration.startTimestamp), as.startLocation.latitudeE7 / 1e7, as.startLocation.longitudeE7 / 1e7, aFl);
+          }
+          if (as.endLocation && as.endLocation.latitudeE7 !== undefined) {
+            pushPt(Date.parse(as.duration.endTimestamp), as.endLocation.latitudeE7 / 1e7, as.endLocation.longitudeE7 / 1e7, aFl);
+          }
+        }
+      }
+    }
+
+    if (points.length === 0) return [];
+
+    points.sort(function(a, b) { return a.ts - b.ts; });
+
+    // Remove GPS jumps (unrealistically fast) and tiny stationary drift (< 0.4 km)
+    var clean = [];
+    for (var c = 0; c < points.length; c++) {
+      var cur = points[c];
+      if (clean.length === 0) { clean.push(cur); continue; }
+      var prev = clean[clean.length - 1];
+      var dKm = haversineKm(prev.lat, prev.lng, cur.lat, cur.lng);
+      var dtHr = Math.max(0.002, (cur.ts - prev.ts) / 3600000);
+      var speed = dKm / dtHr;
+      var maxSpeed = cur.isFlight ? 1050 : 280;
+      if (dKm < 0.4) continue;
+      if (speed > maxSpeed && dKm > 15) continue;
+      clean.push(cur);
+    }
+
+    // Group into trips leaving > minKm from Home City and returning
+    var trips = [];
+    var activeTripPts = null;
+    for (var k = 0; k < clean.length; k++) {
+      var p = clean[k];
+      var distHome = haversineKm(homeLat, homeLng, p.lat, p.lng);
+      if (distHome > minKm) {
+        if (!activeTripPts) {
+          activeTripPts = [];
+          if (k > 0) activeTripPts.push(clean[k - 1]);
+        }
+        activeTripPts.push(p);
+      } else if (activeTripPts) {
+        activeTripPts.push(p);
+        trips.push(activeTripPts);
+        activeTripPts = null;
+      }
+    }
+    if (activeTripPts && activeTripPts.length >= 2) trips.push(activeTripPts);
+
+    // Format into studio trip objects (downsampling ultra-dense tracks to ~60 pts/trip)
+    var out = [];
+    for (var ti = 0; ti < trips.length; ti++) {
+      var tpList = trips[ti];
+      if (tpList.length < 2) continue;
+      var stride = Math.max(1, Math.ceil(tpList.length / 60));
+      var stops = [];
+      for (var si = 0; si < tpList.length; si += stride) {
+        var sp = tpList[si];
+        var label = (si === 0) ? (state.homeCity || "Start") : "";
+        stops.push({ name: label, lat: Number(sp.lat.toFixed(5)), lng: Number(sp.lng.toFixed(5)), showLabel: !!label });
+      }
+      var lastP = tpList[tpList.length - 1];
+      if (stops.length < 2 || haversineKm(stops[stops.length - 1].lat, stops[stops.length - 1].lng, lastP.lat, lastP.lng) > 0.5) {
+        stops.push({ name: state.homeCity || "End", lat: Number(lastP.lat.toFixed(5)), lng: Number(lastP.lng.toFixed(5)), showLabel: false });
+      }
+      // Label farthest point
+      var maxD = -1, farIdx = 0;
+      for (var fi = 0; fi < stops.length; fi++) {
+        var df = haversineKm(homeLat, homeLng, stops[fi].lat, stops[fi].lng);
+        if (df > maxD) { maxD = df; farIdx = fi; }
+      }
+      if (farIdx > 0 && farIdx < stops.length) {
+        var nearestCity = findNearestPresetName(stops[farIdx].lat, stops[farIdx].lng);
+        stops[farIdx].name = nearestCity || ("Peak (~" + Math.round(maxD) + " km)");
+        stops[farIdx].showLabel = true;
+      }
+
+      var mStart = tpList[0].month;
+      var mEnd = lastP.month;
+      var monthTxt = mStart === mEnd ? mStart : (mStart + " -> " + mEnd);
+      var anyFlight = tpList.some(function(x) { return x.isFlight; });
+
+      out.push({
+        id: "imp-" + Date.now() + "-" + ti,
+        name: "Trip " + (ti + 1) + (stops[farIdx] && stops[farIdx].name ? " (" + stops[farIdx].name + ")" : ""),
+        month: monthTxt,
+        dates: new Date(tpList[0].ts).toISOString().slice(0, 10),
+        color: PALETTE[ti % PALETTE.length],
+        mode: anyFlight ? "flight" : "road",
+        spotlight: maxD > 120 && tpList.length > 6,
+        spotlightZoom: 8.2,
+        note: "Imported from Google Maps Timeline (" + tpList.length + " GPS points)",
+        stops: stops
+      });
+    }
+    return out;
+  }
+
+  function findNearestPresetName(lat, lng) {
+    var best = null, bestD = 45; // within 45 km
+    for (var i = 0; i < CITY_PRESETS.length; i++) {
+      var d = haversineKm(lat, lng, CITY_PRESETS[i].lat, CITY_PRESETS[i].lng);
+      if (d < bestD) { bestD = d; best = CITY_PRESETS[i].name; }
+    }
+    return best;
+  }
+
+  // ==================== UI BINDINGS & RENDERERS ====================
+  function updateHeaderSummary() {
+    var count = compiled.trips.length;
+    document.getElementById("summaryPill").textContent =
+      count + (count === 1 ? " trip" : " trips") + " • " + formatKm(compiled.totalKm) + " km";
+    document.getElementById("tripCountHdr").textContent = String((state.trips || []).length);
+  }
+
+  function renderJumpChips() {
+    var wrap = document.getElementById("jumpChips");
+    wrap.innerHTML = "";
+    for (var i = 0; i < compiled.trips.length; i++) {
+      (function(tr, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-chip";
+        b.innerHTML = "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;background:" + (tr.raw.color || "#38bdf8") + ";margin-right:5px;'></span>" + escapeHtml(tr.raw.month.split(" ")[0] + ": " + shortName(tr.raw.name));
+        b.onclick = function() {
+          currentTimeSec = tr.startSec + Math.min(0.4, tr.durSec * 0.2);
+          renderFrame(currentTimeSec);
+        };
+        wrap.appendChild(b);
+      })(compiled.trips[i], i);
+    }
+    if (compiled.trips.length > 0) {
+      var fin = document.createElement("button");
+      fin.type = "button";
+      fin.className = "btn-chip";
+      fin.textContent = "🌍 Finale Overview";
+      fin.onclick = function() {
+        currentTimeSec = compiled.totalDuration - 0.1;
+        renderFrame(currentTimeSec);
+      };
+      wrap.appendChild(fin);
+    }
+  }
+
+  function shortName(n) {
+    if (!n) return "Trip";
+    return n.length > 18 ? n.slice(0, 17) + "…" : n;
+  }
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function populateConfigInputs() {
+    document.getElementById("cfgTitle").value = state.title || "My Travel Timeline 2026";
+    document.getElementById("cfgYear").value = state.year || 2026;
+    document.getElementById("cfgHomeCity").value = state.homeCity || "";
+    document.getElementById("cfgMinKm").value = state.minDistanceKm || 75;
+    document.getElementById("cfgHomeLat").value = state.homeLat !== undefined ? state.homeLat : 19.076;
+    document.getElementById("cfgHomeLng").value = state.homeLng !== undefined ? state.homeLng : 72.8777;
+    document.getElementById("durSlider").value = state.durationSeconds || 62;
+    document.getElementById("durLabel").textContent = (state.durationSeconds || 62) + "s";
+  }
+
+  function renderTripEditor() {
+    var container = document.getElementById("tripListContainer");
+    container.innerHTML = "";
+    var trips = state.trips || [];
+
+    if (trips.length === 0) {
+      container.innerHTML = "<p class='hint'>No trips yet. Click <strong>+ Add Trip</strong> above, <strong>Import Timeline.json</strong>, or <strong>Friends Sample Template</strong>.</p>";
+      return;
+    }
+
+    for (var i = 0; i < trips.length; i++) {
+      (function(trip, idx) {
+        var card = document.createElement("div");
+        card.className = "trip-item" + (openTripIdx === idx ? " open" : "");
+
+        var tKm = 0;
+        var st = trip.stops || [];
+        for (var k = 1; k < st.length; k++) {
+          tKm += haversineKm(Number(st[k-1].lat), Number(st[k-1].lng), Number(st[k].lat), Number(st[k].lng));
+        }
+
+        var head = document.createElement("div");
+        head.className = "trip-head";
+        head.innerHTML =
+          "<div class='trip-swatch' style='background:" + escapeHtml(trip.color || "#38bdf8") + "'></div>" +
+          "<div class='trip-title-wrap'>" +
+            "<div class='trip-title'>" + escapeHtml(trip.name || "Untitled Trip") + "</div>" +
+            "<div class='trip-sub'>" + escapeHtml(trip.month || "") + " • " + formatKm(tKm) + " km • " + st.length + " pts" + (trip.spotlight ? " • ⭐ Spotlight" : "") + "</div>" +
+          "</div>";
+
+        var acts = document.createElement("div");
+        acts.className = "trip-actions";
+
+        var btnUp = makeSmallBtn("↑", function(ev) {
+          ev.stopPropagation();
+          if (idx === 0) return;
+          var tmp = trips[idx - 1]; trips[idx - 1] = trips[idx]; trips[idx] = tmp;
+          openTripIdx = idx - 1;
+          refreshAll();
+        });
+        var btnDn = makeSmallBtn("↓", function(ev) {
+          ev.stopPropagation();
+          if (idx >= trips.length - 1) return;
+          var tmp = trips[idx + 1]; trips[idx + 1] = trips[idx]; trips[idx] = tmp;
+          openTripIdx = idx + 1;
+          refreshAll();
+        });
+        var btnDel = makeSmallBtn("×", function(ev) {
+          ev.stopPropagation();
+          trips.splice(idx, 1);
+          if (openTripIdx === idx) openTripIdx = -1;
+          else if (openTripIdx > idx) openTripIdx--;
+          refreshAll();
+        }, true);
+
+        acts.appendChild(btnUp); acts.appendChild(btnDn); acts.appendChild(btnDel);
+        head.appendChild(acts);
+        head.onclick = function() {
+          openTripIdx = (openTripIdx === idx) ? -1 : idx;
+          renderTripEditor();
+        };
+        card.appendChild(head);
+
+        // Editor body
+        var body = document.createElement("div");
+        body.className = "trip-body";
+
+        var g = document.createElement("div");
+        g.className = "grid-2";
+
+        g.appendChild(makeTextField("Trip Name", trip.name || "", function(v) { trip.name = v; saveState(); compileTimeline(); renderFrame(currentTimeSec); }));
+        g.appendChild(makeTextField("Month Label", trip.month || "", function(v) { trip.month = v; saveState(); compileTimeline(); renderFrame(currentTimeSec); }));
+
+        var modeField = document.createElement("label");
+        modeField.className = "field";
+        modeField.textContent = "Travel Mode";
+        var modeSel = document.createElement("select");
+        ["road", "train", "flight"].forEach(function(m) {
+          var o = document.createElement("option");
+          o.value = m; o.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+          if ((trip.mode || "road") === m) o.selected = true;
+          modeSel.appendChild(o);
+        });
+        modeSel.onchange = function() { trip.mode = modeSel.value; refreshAll(); };
+        modeField.appendChild(modeSel);
+        g.appendChild(modeField);
+
+        var colWrap = document.createElement("div");
+        colWrap.className = "field";
+        colWrap.textContent = "Route Color";
+        var colRow = document.createElement("div");
+        colRow.className = "row";
+        var colPick = document.createElement("input");
+        colPick.type = "color"; colPick.value = trip.color || "#38bdf8";
+        colPick.oninput = function() { trip.color = colPick.value; saveState(); compileTimeline(); renderFrame(currentTimeSec); };
+        colRow.appendChild(colPick);
+        PALETTE.slice(0, 6).forEach(function(hex) {
+          var sw = document.createElement("button");
+          sw.type = "button"; sw.className = "swatch-pick"; sw.style.background = hex;
+          sw.onclick = function() { trip.color = hex; colPick.value = hex; refreshAll(); };
+          colRow.appendChild(sw);
+        });
+        colWrap.appendChild(colRow);
+        g.appendChild(colWrap);
+        body.appendChild(g);
+
+        // Spotlight row
+        var spRow = document.createElement("div");
+        spRow.className = "row";
+        spRow.style.marginTop = "10px";
+        spRow.style.justifyContent = "space-between";
+        var spLbl = document.createElement("label");
+        spLbl.style.cssText = "display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;cursor:pointer;";
+        var spChk = document.createElement("input");
+        spChk.type = "checkbox"; spChk.checked = !!trip.spotlight;
+        spChk.onchange = function() { trip.spotlight = spChk.checked; refreshAll(); };
+        spLbl.appendChild(spChk);
+        spLbl.appendChild(document.createTextNode("Deep Zoom Spotlight (e.g., mountain trek or coastal loop)"));
+        spRow.appendChild(spLbl);
+
+        var btnJump = makeSmallBtn("Preview Trip ▶", function() {
+          refreshAll();
+          for (var ci = 0; ci < compiled.trips.length; ci++) {
+            if (compiled.trips[ci].raw === trip) {
+              currentTimeSec = compiled.trips[ci].startSec + 0.3;
+              break;
+            }
+          }
+          switchTab("play");
+          renderFrame(currentTimeSec);
+        });
+        spRow.appendChild(btnJump);
+        body.appendChild(spRow);
+
+        // Stops list
+        var stWrap = document.createElement("div");
+        stWrap.className = "stops-list";
+        var stHdr = document.createElement("div");
+        stHdr.className = "row";
+        stHdr.style.cssText = "justify-content:space-between;margin:10px 0 6px;";
+        stHdr.innerHTML = "<span style='font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;'>Stops / Waypoints</span>";
+        var btnAddStop = makeSmallBtn("+ Add Stop", function() {
+          var prev = trip.stops && trip.stops.length > 0 ? trip.stops[trip.stops.length - 1] : { lat: state.homeLat || 19.076, lng: state.homeLng || 72.8777 };
+          if (!trip.stops) trip.stops = [];
+          trip.stops.push({ name: "", lat: Number(prev.lat), lng: Number(prev.lng), showLabel: true });
+          refreshAll();
+        });
+        stHdr.appendChild(btnAddStop);
+        stWrap.appendChild(stHdr);
+
+        var maxShow = st.length > 14 ? 14 : st.length;
+        for (var si = 0; si < maxShow; si++) {
+          (function(stop, sIdx) {
+            var sr = document.createElement("div");
+            sr.className = "stop-row";
+
+            var nameWrap = document.createElement("div");
+            nameWrap.style.cssText = "display:flex;gap:4px;align-items:center;min-width:0;";
+            var nameIn = document.createElement("input");
+            nameIn.type = "text"; nameIn.placeholder = "City (type to search)";
+            nameIn.setAttribute("list", "cityPresetList");
+            nameIn.style.cssText = "flex:1;min-width:0;";
+            nameIn.value = stop.name || "";
+            var applyStopLookup = function(forceRemote) {
+              var q = nameIn.value.trim();
+              stop.name = nameIn.value;
+              if (!q) {
+                saveState(); compileTimeline(); renderFrame(currentTimeSec);
+                return;
+              }
+              stop.showLabel = true;
+              var exact = !forceRemote ? findPresetExact(q) : null;
+              if (exact) {
+                stop.lat = exact.lat; stop.lng = exact.lng;
+                latIn.value = exact.lat; lngIn.value = exact.lng;
+                saveState(); compileTimeline(); renderFrame(currentTimeSec);
+                return;
+              }
+              saveState(); compileTimeline(); renderFrame(currentTimeSec);
+              searchBtn.disabled = true;
+              searchBtn.textContent = "…";
+              resolveCityCoords(q, { forceRemote: forceRemote }, function(res) {
+                searchBtn.disabled = false;
+                searchBtn.textContent = "🔍";
+                if (res && nameIn.value.trim().toLowerCase() === q.toLowerCase()) {
+                  stop.lat = res.lat; stop.lng = res.lng;
+                  latIn.value = res.lat; lngIn.value = res.lng;
+                  stop.showLabel = true;
+                  saveState(); compileTimeline(); renderFrame(currentTimeSec);
+                  var srcNote = res.source === "nominatim"
+                    ? "OpenStreetMap Nominatim"
+                    : "built-in preset fallback";
+                  showToast("editToast", "Found " + res.displayName + " (" + res.lat + ", " + res.lng + ") via " + srcNote + ".", false);
+                } else if (forceRemote && !res) {
+                  showToast("editToast", "City not found online or in presets: \"" + q + "\". Enter lat/lng manually.", true);
+                }
+              });
+            };
+            nameIn.onchange = function() { applyStopLookup(false); };
+            var searchBtn = makeSmallBtn("🔍", function() { applyStopLookup(true); });
+            searchBtn.title = "Search coordinates via OpenStreetMap Nominatim (with preset fallback)";
+            searchBtn.style.padding = "5px 6px";
+            nameWrap.appendChild(nameIn);
+            nameWrap.appendChild(searchBtn);
+
+            var latIn = document.createElement("input");
+            latIn.type = "number"; latIn.step = "0.0001"; latIn.placeholder = "Lat";
+            latIn.value = stop.lat;
+            latIn.onchange = function() { stop.lat = parseFloat(latIn.value) || 0; saveState(); compileTimeline(); renderFrame(currentTimeSec); };
+
+            var lngIn = document.createElement("input");
+            lngIn.type = "number"; lngIn.step = "0.0001"; lngIn.placeholder = "Lng";
+            lngIn.value = stop.lng;
+            lngIn.onchange = function() { stop.lng = parseFloat(lngIn.value) || 0; saveState(); compileTimeline(); renderFrame(currentTimeSec); };
+
+            var sBtns = document.createElement("div");
+            sBtns.style.cssText = "display:flex;gap:3px;";
+            var lblBtn = makeSmallBtn(stop.showLabel ? "👁" : "∅", function() {
+              stop.showLabel = !stop.showLabel; refreshAll();
+            });
+            lblBtn.title = "Show/hide city name label";
+            var rmBtn = makeSmallBtn("×", function() {
+              trip.stops.splice(sIdx, 1); refreshAll();
+            }, true);
+            sBtns.appendChild(lblBtn); sBtns.appendChild(rmBtn);
+
+            sr.appendChild(nameWrap); sr.appendChild(latIn); sr.appendChild(lngIn); sr.appendChild(sBtns);
+            stWrap.appendChild(sr);
+          })(st[si], si);
+        }
+        if (st.length > 14) {
+          var noteMore = document.createElement("p");
+          noteMore.className = "hint";
+          noteMore.textContent = "Showing first 14 of " + st.length + " dense GPS points (all " + st.length + " points are plotted on the map; export JSON to view or edit raw coordinates).";
+          stWrap.appendChild(noteMore);
+        }
+        body.appendChild(stWrap);
+        card.appendChild(body);
+        container.appendChild(card);
+      })(trips[i], i);
+    }
+  }
+
+  var NOMINATIM_CACHE = {};
+
+  function findPresetExact(name) {
+    if (!name) return null;
+    var low = name.trim().toLowerCase();
+    for (var i = 0; i < CITY_PRESETS.length; i++) {
+      if (CITY_PRESETS[i].name.toLowerCase() === low) return CITY_PRESETS[i];
+    }
+    return null;
+  }
+
+  function findPresetFuzzy(name) {
+    if (!name) return null;
+    var low = name.trim().toLowerCase();
+    if (low.length < 2) return null;
+    for (var i = 0; i < CITY_PRESETS.length; i++) {
+      if (CITY_PRESETS[i].name.toLowerCase().indexOf(low) === 0) return CITY_PRESETS[i];
+    }
+    for (var j = 0; j < CITY_PRESETS.length; j++) {
+      var pLow = CITY_PRESETS[j].name.toLowerCase();
+      if (pLow.indexOf(low) !== -1 || low.indexOf(pLow) !== -1) return CITY_PRESETS[j];
+    }
+    return null;
+  }
+
+  function addDatalistOption(label) {
+    var dl = document.getElementById("cityPresetList");
+    if (!dl || !label) return;
+    var low = label.toLowerCase();
+    for (var i = 0; i < dl.options.length; i++) {
+      if (dl.options[i].value.toLowerCase() === low) return;
+    }
+    var opt = document.createElement("option");
+    opt.value = label;
+    dl.appendChild(opt);
+  }
+
+  function resolveCityCoords(query, options, callback) {
+    var q = String(query || "").trim();
+    if (!q) { callback(null); return; }
+    var low = q.toLowerCase();
+    var forceRemote = options && options.forceRemote;
+
+    if (!forceRemote) {
+      var exact = findPresetExact(q);
+      if (exact) {
+        callback({ name: exact.name, displayName: exact.name, lat: exact.lat, lng: exact.lng, source: "preset" });
+        return;
+      }
+      if (NOMINATIM_CACHE[low]) {
+        callback(NOMINATIM_CACHE[low]);
+        return;
+      }
+    }
+
+    var fallbackPreset = function() {
+      var fb = findPresetExact(q) || findPresetFuzzy(q);
+      if (fb) {
+        callback({ name: fb.name, displayName: fb.name, lat: fb.lat, lng: fb.lng, source: "preset-fallback" });
+      } else {
+        callback(null);
+      }
+    };
+
+    if (typeof fetch !== "function") {
+      fallbackPreset();
+      return;
+    }
+
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function() { controller.abort(); }, 6000) : null;
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=" + encodeURIComponent(q);
+    var fetchOpts = { headers: { "Accept": "application/json" } };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    fetch(url, fetchOpts)
+      .then(function(resp) {
+        if (timer) window.clearTimeout(timer);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      })
+      .then(function(results) {
+        if (!Array.isArray(results) || results.length === 0) {
+          fallbackPreset();
+          return;
+        }
+        var best = results[0];
+        var lat = Math.round(parseFloat(best.lat) * 10000) / 10000;
+        var lng = Math.round(parseFloat(best.lon) * 10000) / 10000;
+        if (!isFinite(lat) || !isFinite(lng)) {
+          fallbackPreset();
+          return;
+        }
+        var shortLabel = best.name || (best.display_name ? best.display_name.split(",")[0].trim() : q);
+        var fullLabel = best.display_name || shortLabel;
+        var entry = {
+          name: shortLabel,
+          displayName: fullLabel,
+          lat: lat,
+          lng: lng,
+          source: "nominatim"
+        };
+        NOMINATIM_CACHE[low] = entry;
+        for (var i = 0; i < results.length; i++) {
+          var rn = results[i].name || (results[i].display_name ? results[i].display_name.split(",")[0].trim() : "");
+          if (rn) addDatalistOption(rn);
+        }
+        callback(entry);
+      })
+      .catch(function() {
+        if (timer) window.clearTimeout(timer);
+        fallbackPreset();
+      });
+  }
+
+  function makeSmallBtn(txt, fn, isDanger) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-sm" + (isDanger ? " btn-danger" : "");
+    b.textContent = txt;
+    b.onclick = fn;
+    return b;
+  }
+  function makeTextField(lbl, val, onChg) {
+    var l = document.createElement("label");
+    l.className = "field";
+    l.textContent = lbl;
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.value = val;
+    inp.oninput = function() { onChg(inp.value); };
+    l.appendChild(inp);
+    return l;
+  }
+
+  function refreshAll() {
+    saveState();
+    compileTimeline();
+    preloadSpotlights();
+    renderTripEditor();
+    if (currentTimeSec > compiled.totalDuration) currentTimeSec = 0;
+    renderFrame(currentTimeSec);
+  }
+
+  function switchTab(tabName) {
+    var btns = document.querySelectorAll(".tab-btn");
+    var panes = document.querySelectorAll(".tab-pane");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = "tab-btn" + (btns[i].getAttribute("data-tab") === tabName ? " active" : "");
+    }
+    for (var j = 0; j < panes.length; j++) {
+      panes[j].className = "tab-pane" + (panes[j].id === "tab-" + tabName ? " active" : "");
+    }
+  }
+
+  // ==================== WIRE UP EVENTS ====================
+  function wireEvents() {
+    // Populate autocomplete datalist
+    var dl = document.getElementById("cityPresetList");
+    for (var p = 0; p < CITY_PRESETS.length; p++) {
+      var opt = document.createElement("option");
+      opt.value = CITY_PRESETS[p].name;
+      dl.appendChild(opt);
+    }
+
+    // Tabs
+    var tabBtns = document.querySelectorAll(".tab-btn");
+    for (var t = 0; t < tabBtns.length; t++) {
+      (function(btn) {
+        btn.onclick = function() { switchTab(btn.getAttribute("data-tab")); };
+      })(tabBtns[t]);
+    }
+
+    // Playback
+    document.getElementById("btnPlay").onclick = function() {
+      if (isPlaying) pausePlayback(); else startPlayback();
+    };
+    document.getElementById("btnRestart").onclick = function() {
+      currentTimeSec = 0;
+      renderFrame(0);
+      startPlayback();
+    };
+    document.getElementById("btnSnapshot").onclick = function() {
+      try {
+        var url = canvas.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = url; a.download = "travel-timeline-frame.png";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast("exportToast", "Saved current 1080×1920 PNG frame!", false);
+      } catch (err) {
+        showToast("exportToast", "Turn off Satellite layer (or host via GitHub Pages) to avoid file:// CORS taint.", true);
+      }
+    };
+
+    scrubber.oninput = function() {
+      currentTimeSec = (Number(scrubber.value) / 1000) * compiled.totalDuration;
+      renderFrame(currentTimeSec);
+    };
+
+    document.getElementById("durSlider").oninput = function() {
+      state.durationSeconds = Number(this.value);
+      document.getElementById("durLabel").textContent = this.value + "s";
+      var ratio = compiled.totalDuration > 0 ? currentTimeSec / compiled.totalDuration : 0;
+      compileTimeline();
+      currentTimeSec = ratio * compiled.totalDuration;
+      saveState();
+      renderFrame(currentTimeSec);
+    };
+
+    var speedBtns = document.querySelectorAll("#speedBtns .btn-chip");
+    for (var s = 0; s < speedBtns.length; s++) {
+      (function(b) {
+        b.onclick = function() {
+          speedMult = parseFloat(b.getAttribute("data-speed")) || 1;
+          for (var k = 0; k < speedBtns.length; k++) speedBtns[k].className = "btn-chip";
+          b.className = "btn-chip active";
+        };
+      })(speedBtns[s]);
+    }
+
+    // Visual toggles
+    document.getElementById("chkSatellite").onchange = function() { opts.satellite = this.checked; updateTileStatus(); preloadSpotlights(); renderFrame(currentTimeSec); };
+    document.getElementById("chkDarkGrade").onchange = function() { opts.darkGrade = this.checked; renderFrame(currentTimeSec); };
+    document.getElementById("chkLabels").onchange = function() { opts.labels = this.checked; renderFrame(currentTimeSec); };
+    document.getElementById("chkArcs").onchange = function() { opts.arcs = this.checked; compileTimeline(); renderFrame(currentTimeSec); };
+    document.getElementById("chkSpotlight").onchange = function() { opts.spotlight = this.checked; compileTimeline(); renderFrame(currentTimeSec); };
+    document.getElementById("chkFinalePill").onchange = function() { opts.finalePill = this.checked; renderFrame(currentTimeSec); };
+
+    // Recording
+    document.getElementById("btnRecord").onclick = startRecording;
+    document.getElementById("btnStopRecord").onclick = stopRecording;
+
+    // Settings inputs
+    document.getElementById("cfgTitle").oninput = function() { state.title = this.value; saveState(); renderFrame(currentTimeSec); };
+    document.getElementById("cfgYear").onchange = function() { state.year = Number(this.value) || 2026; saveState(); renderFrame(currentTimeSec); };
+    document.getElementById("cfgMinKm").onchange = function() { state.minDistanceKm = Number(this.value) || 75; saveState(); };
+    var applyHomeCityLookup = function(forceRemote) {
+      var val = document.getElementById("cfgHomeCity").value.trim();
+      state.homeCity = val;
+      if (!val) { refreshAll(); return; }
+      var exact = !forceRemote ? findPresetExact(val) : null;
+      if (exact) {
+        state.homeLat = exact.lat; state.homeLng = exact.lng;
+        document.getElementById("cfgHomeLat").value = exact.lat;
+        document.getElementById("cfgHomeLng").value = exact.lng;
+        refreshAll();
+        return;
+      }
+      refreshAll();
+      var btn = document.getElementById("btnSearchHomeCity");
+      if (btn) { btn.disabled = true; btn.textContent = "…"; }
+      resolveCityCoords(val, { forceRemote: forceRemote }, function(res) {
+        if (btn) { btn.disabled = false; btn.textContent = "🔍"; }
+        if (res && document.getElementById("cfgHomeCity").value.trim().toLowerCase() === val.toLowerCase()) {
+          state.homeLat = res.lat; state.homeLng = res.lng;
+          document.getElementById("cfgHomeLat").value = res.lat;
+          document.getElementById("cfgHomeLng").value = res.lng;
+          refreshAll();
+          var srcNote = res.source === "nominatim"
+            ? "OpenStreetMap Nominatim"
+            : "built-in preset fallback";
+          showToast("editToast", "Home set to " + res.displayName + " (" + res.lat + ", " + res.lng + ") via " + srcNote + ".", false);
+        } else if (forceRemote && !res) {
+          showToast("editToast", "Home city not found online or in presets: \"" + val + "\". Enter lat/lng manually.", true);
+        }
+      });
+    };
+    document.getElementById("cfgHomeCity").onchange = function() { applyHomeCityLookup(false); };
+    document.getElementById("btnSearchHomeCity").onclick = function() { applyHomeCityLookup(true); };
+    document.getElementById("cfgHomeLat").onchange = function() { state.homeLat = parseFloat(this.value) || 0; refreshAll(); };
+    document.getElementById("cfgHomeLng").onchange = function() { state.homeLng = parseFloat(this.value) || 0; refreshAll(); };
+
+    // Add Trip
+    document.getElementById("btnAddTrip").onclick = function() {
+      if (!state.trips) state.trips = [];
+      var color = PALETTE[state.trips.length % PALETTE.length];
+      state.trips.push({
+        id: "t-" + Date.now(),
+        name: "New Trip",
+        month: "January",
+        dates: "",
+        color: color,
+        mode: "road",
+        spotlight: false,
+        spotlightZoom: 7.5,
+        note: "",
+        stops: [
+          { name: state.homeCity || "Start", lat: Number(state.homeLat) || 19.076, lng: Number(state.homeLng) || 72.8777, showLabel: true },
+          { name: "Jaipur", lat: 26.9124, lng: 75.7873, showLabel: true }
+        ]
+      });
+      openTripIdx = state.trips.length - 1;
+      refreshAll();
+      showToast("editToast", "Added new trip! Click its stops to search cities.", false);
+    };
+
+    // Data actions
+    document.getElementById("btnImportTimeline").onclick = function() { document.getElementById("fileTimeline").click(); };
+    document.getElementById("btnImportItin").onclick = function() { document.getElementById("fileItin").click(); };
+
+    document.getElementById("fileTimeline").onchange = function(ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          var raw = JSON.parse(String(reader.result));
+          var yr = Number(state.year) || 2026;
+          var hLat = Number(state.homeLat) || 19.076;
+          var hLng = Number(state.homeLng) || 72.8777;
+          var minKm = Number(state.minDistanceKm) || 75;
+          var parsedTrips = parseGoogleTimelineJSON(raw, yr, hLat, hLng, minKm);
+          if (parsedTrips.length === 0) {
+            showToast("editToast", "No trips >" + minKm + " km found for year " + yr + " in that file. Check your Year Filter or Home City.", true);
+          } else {
+            state.trips = parsedTrips;
+            currentTimeSec = 0;
+            openTripIdx = 0;
+            refreshAll();
+            showToast("editToast", "Imported " + parsedTrips.length + " trips (" + formatKm(compiled.totalKm) + " km) from Google Maps Timeline!", false);
+          }
+        } catch (err) {
+          showToast("editToast", "Could not parse Timeline JSON: " + err.message, true);
+        }
+      };
+      reader.readAsText(f);
+      ev.target.value = "";
+    };
+
+    document.getElementById("fileItin").onchange = function(ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          var raw = JSON.parse(String(reader.result));
+          if (!raw || !Array.isArray(raw.trips)) throw new Error("Missing 'trips' array.");
+          state = raw;
+          populateConfigInputs();
+          currentTimeSec = 0;
+          openTripIdx = -1;
+          refreshAll();
+          showToast("editToast", "Loaded " + raw.trips.length + " trips from itinerary.json!", false);
+        } catch (err) {
+          showToast("editToast", "Invalid itinerary JSON: " + err.message, true);
+        }
+      };
+      reader.readAsText(f);
+      ev.target.value = "";
+    };
+
+    document.getElementById("btnExportItin").onclick = function() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "itinerary.json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      window.setTimeout(function() { URL.revokeObjectURL(url); }, 5000);
+      showToast("editToast", "Exported itinerary.json — share it or commit it to GitHub!", false);
+    };
+
+    document.getElementById("btnLoadSample").onclick = function() {
+      state = deepClone(SAMPLE_FRIENDS_DATA);
+      populateConfigInputs();
+      currentTimeSec = 0; openTripIdx = 0;
+      refreshAll();
+      showToast("editToast", "Loaded clean 3-trip sample template for friends!", false);
+    };
+    document.getElementById("btnClearTrips").onclick = function() {
+      state.trips = [];
+      currentTimeSec = 0; openTripIdx = -1;
+      refreshAll();
+      showToast("editToast", "Cleared all trips. Click + Add Trip or Import Timeline.json to build yours.", false);
+    };
+  }
+
+  // ==================== BOOT ====================
+  function boot() {
+    try {
+      populateConfigInputs();
+      wireEvents();
+      updateCodecLabel();
+      updateTileStatus();
+      compileTimeline();
+      renderTripEditor();
+      // Paint Frame 1 synchronously with built-in dark relief map before async NASA tiles
+      renderFrame(0);
+      preloadSpotlights();
+    } catch (err) {
+      showErrorBanner("Startup failed: " + err.message);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

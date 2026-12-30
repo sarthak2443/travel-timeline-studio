@@ -1,0 +1,110 @@
+{
+  "title": "My Travel Timeline 2026",
+  "year": 2026,
+  "homeCity": "Mumbai",
+  "homeLat": 19.076,
+  "homeLng": 72.8777,
+  "minDistanceKm": 75,
+  "durationSeconds": 45,
+  "trips": [
+    {
+      "id": "sample-1",
+      "name": "Mumbai <-> Goa",
+      "month": "January",
+      "dates": "Jan 10-14, 2026",
+      "color": "#38bdf8",
+      "mode": "road",
+      "spotlight": false,
+      "spotlightZoom": 7.0,
+      "note": "Coastal road trip",
+      "stops": [
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "showLabel": true
+        },
+        {
+          "name": "Pune",
+          "lat": 18.5204,
+          "lng": 73.8567,
+          "showLabel": true
+        },
+        {
+          "name": "Goa",
+          "lat": 15.2993,
+          "lng": 74.124,
+          "showLabel": true
+        },
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "showLabel": false
+        }
+      ]
+    },
+    {
+      "id": "sample-2",
+      "name": "Mumbai <-> Jaipur",
+      "month": "May",
+      "dates": "May 2-6, 2026",
+      "color": "#f472b6",
+      "mode": "flight",
+      "spotlight": false,
+      "spotlightZoom": 6.5,
+      "note": "Sample flight trip",
+      "stops": [
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "showLabel": true
+        },
+        {
+          "name": "Jaipur",
+          "lat": 26.9124,
+          "lng": 75.7873,
+          "showLabel": true
+        },
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "showLabel": false
+        }
+      ]
+    },
+    {
+      "id": "sample-3",
+      "name": "Mumbai <-> Bengaluru",
+      "month": "October",
+      "dates": "Oct 18-22, 2026",
+      "color": "#34d399",
+      "mode": "flight",
+      "spotlight": false,
+      "spotlightZoom": 6.4,
+      "note": "Weekend getaway",
+      "stops": [
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "showLabel": true
+        },
+        {
+          "name": "Bengaluru",
+          "lat": 12.9716,
+          "lng": 77.5946,
+          "showLabel": true
+        },
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "showLabel": false
+        }
+      ]
+    }
+  ]
+}
