@@ -2089,6 +2089,34 @@
     if (!n) return "Trip";
     return n.length > 18 ? n.slice(0, 17) + "…" : n;
   }
+  var MONTHS_LIST = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  function normalizeMonthName(str) {
+    if (!str) return "";
+    var s = String(str).trim().toLowerCase();
+    for (var i = 0; i < MONTHS_LIST.length; i++) {
+      if (MONTHS_LIST[i].toLowerCase() === s || MONTHS_LIST[i].slice(0, 3).toLowerCase() === s) {
+        return MONTHS_LIST[i];
+      }
+    }
+    return "";
+  }
+  function parseMonthRange(monthStr) {
+    if (!monthStr) return { from: "January", to: "" };
+    var parts = String(monthStr).split(/\s*(?:->|→|–|—|-|\bto\b)\s*/i);
+    var mFrom = normalizeMonthName(parts[0]) || "January";
+    var mTo = parts.length > 1 ? normalizeMonthName(parts[1]) : "";
+    if (mTo === mFrom) mTo = "";
+    return { from: mFrom, to: mTo };
+  }
+  function formatMonthRange(fromM, toM) {
+    if (!fromM) return "";
+    if (!toM || toM === fromM) return fromM;
+    return fromM + " → " + toM;
+  }
+
   function escapeHtml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -2188,17 +2216,79 @@
         var g = document.createElement("div");
         g.className = "grid-2";
 
-        g.appendChild(makeTextField("Trip Name", trip.name || "", function(v) { trip.name = v; saveState(); compileTimeline(); renderFrame(currentTimeSec); }));
-        g.appendChild(makeTextField("Month Label", trip.month || "", function(v) { trip.month = v; saveState(); compileTimeline(); renderFrame(currentTimeSec); }));
+        var nameField = makeTextField("Trip Name", trip.name || "", function(v) {
+          trip.name = v;
+          var tEl = head.querySelector(".trip-title");
+          if (tEl) tEl.textContent = v || "Untitled Trip";
+          saveState(); compileTimeline(); renderFrame(currentTimeSec);
+        });
+        nameField.style.gridColumn = "1 / -1";
+        g.appendChild(nameField);
+
+        var monthWrap = document.createElement("div");
+        monthWrap.className = "field";
+        monthWrap.style.gridColumn = "1 / -1";
+        var monthLabelHdr = document.createElement("div");
+        monthLabelHdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;";
+        monthLabelHdr.textContent = "Month / Duration";
+        var monthBadge = document.createElement("span");
+        monthBadge.style.cssText = "color:#7dd3fc;font-size:11px;font-weight:700;";
+        var parsedM = parseMonthRange(trip.month);
+        monthBadge.textContent = formatMonthRange(parsedM.from, parsedM.to);
+        monthLabelHdr.appendChild(monthBadge);
+        monthWrap.appendChild(monthLabelHdr);
+
+        var monthRow = document.createElement("div");
+        monthRow.style.cssText = "display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;";
+        var fromSel = document.createElement("select");
+        MONTHS_LIST.forEach(function(m) {
+          var o = document.createElement("option");
+          o.value = m; o.textContent = m;
+          if (parsedM.from === m) o.selected = true;
+          fromSel.appendChild(o);
+        });
+        var arrowSpan = document.createElement("span");
+        arrowSpan.textContent = "→";
+        arrowSpan.style.cssText = "color:#64748b;font-weight:700;font-size:13px;padding:0 2px;";
+        var toSel = document.createElement("select");
+        var sameOpt = document.createElement("option");
+        sameOpt.value = ""; sameOpt.textContent = "Same month";
+        if (!parsedM.to) sameOpt.selected = true;
+        toSel.appendChild(sameOpt);
+        MONTHS_LIST.forEach(function(m) {
+          var o = document.createElement("option");
+          o.value = m; o.textContent = m;
+          if (parsedM.to === m) o.selected = true;
+          toSel.appendChild(o);
+        });
+        var applyMonthRange = function() {
+          var label = formatMonthRange(fromSel.value, toSel.value);
+          trip.month = label;
+          monthBadge.textContent = label;
+          var subEl = head.querySelector(".trip-sub");
+          if (subEl) subEl.textContent = label + " • " + (trip.stops ? trip.stops.length : 0) + " stops • " + formatKm(tKm) + " km";
+          saveState(); compileTimeline(); renderFrame(currentTimeSec);
+        };
+        fromSel.onchange = applyMonthRange;
+        toSel.onchange = applyMonthRange;
+        monthRow.appendChild(fromSel);
+        monthRow.appendChild(arrowSpan);
+        monthRow.appendChild(toSel);
+        monthWrap.appendChild(monthRow);
+        g.appendChild(monthWrap);
 
         var modeField = document.createElement("label");
         modeField.className = "field";
         modeField.textContent = "Travel Mode";
         var modeSel = document.createElement("select");
-        ["road", "train", "flight"].forEach(function(m) {
+        [
+          { val: "road", lbl: "🚗 Road" },
+          { val: "train", lbl: "🚆 Train" },
+          { val: "flight", lbl: "✈️ Flight" }
+        ].forEach(function(m) {
           var o = document.createElement("option");
-          o.value = m; o.textContent = m.charAt(0).toUpperCase() + m.slice(1);
-          if ((trip.mode || "road") === m) o.selected = true;
+          o.value = m.val; o.textContent = m.lbl;
+          if ((trip.mode || "road") === m.val) o.selected = true;
           modeSel.appendChild(o);
         });
         modeSel.onchange = function() { trip.mode = modeSel.value; refreshAll(); };
@@ -2214,7 +2304,7 @@
         colPick.type = "color"; colPick.value = trip.color || "#38bdf8";
         colPick.oninput = function() { trip.color = colPick.value; saveState(); compileTimeline(); renderFrame(currentTimeSec); };
         colRow.appendChild(colPick);
-        PALETTE.slice(0, 6).forEach(function(hex) {
+        PALETTE.slice(0, 8).forEach(function(hex) {
           var sw = document.createElement("button");
           sw.type = "button"; sw.className = "swatch-pick"; sw.style.background = hex;
           sw.onclick = function() { trip.color = hex; colPick.value = hex; refreshAll(); };
