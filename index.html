@@ -524,9 +524,9 @@
         <label class="toggle-row">
           <span>Route Path Style</span>
           <select id="selRouteStyle" style="width:auto;min-width:165px;padding:5px 8px;font-size:12px;">
-            <option value="zigzag" selected>Dynamic Zig-Zag</option>
-            <option value="loops">Curved Loops</option>
+            <option value="loops" selected>Classic Loops (Video Match)</option>
             <option value="straight">Straight Lines</option>
+            <option value="zigzag">Dynamic Zig-Zag</option>
           </select>
         </label>
         <label class="toggle-row">
@@ -831,7 +831,7 @@
     darkGrade: true,
     labels: true,
     arcs: true,
-    routeStyle: "zigzag",
+    routeStyle: "loops",
     spotlight: true,
     finalePill: true
   };
@@ -910,7 +910,7 @@
       } else {
         var p = stops[i - 1];
         var segKm = haversineKm(Number(p.lat), Number(p.lng), Number(s.lat), Number(s.lng));
-        var style = opts.routeStyle || "zigzag";
+        var style = opts.routeStyle || "loops";
         var useFlightArc = opts.arcs && trip.mode === "flight" && segKm > 350;
         var dLat = Number(s.lat) - Number(p.lat);
         var dLng = Number(s.lng) - Number(p.lng);
@@ -918,14 +918,14 @@
         var useRoadCurve = !useFlightArc && style !== "straight" && segKm > 10 && distDeg > 0.04;
         var steps = useFlightArc
           ? 32
-          : (useRoadCurve ? Math.max(18, Math.min(34, Math.ceil(segKm / 30))) : Math.max(1, Math.min(20, Math.ceil(segKm / 140))));
-        // Perpendicular unit vector (automatically flips for return legs so outbound & return separate!)
+          : (useRoadCurve ? Math.max(16, Math.min(28, Math.ceil(segKm / 35))) : Math.max(1, Math.min(20, Math.ceil(segKm / 140))));
+        // Perpendicular unit vector (automatically flips for return legs so outbound & return separate cleanly!)
         var nx = -dLat / distDeg;
         var ny = dLng / distDeg;
         var arcMag = useFlightArc
-          ? Math.min(2.8, distDeg * 0.16)
+          ? Math.min(2.6, distDeg * 0.14)
           : (useRoadCurve
-              ? (style === "zigzag" ? Math.min(0.95, distDeg * 0.13) : Math.min(0.9, distDeg * 0.12))
+              ? (style === "zigzag" ? Math.min(0.95, distDeg * 0.13) : Math.min(0.85, distDeg * 0.085))
               : 0);
 
         for (var k = 1; k <= steps; k++) {
