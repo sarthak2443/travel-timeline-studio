@@ -579,26 +579,34 @@
             Year Filter (for Timeline.json import)
             <input type="number" id="cfgYear" value="2026" min="2005" max="2035">
           </label>
-          <label class="field">
-            Home City (for autocomplete &amp; &gt;km detection)
-            <div style="display:flex;gap:5px;align-items:center;">
-              <input type="text" id="cfgHomeCity" list="cityPresetList" value="Mumbai" style="flex:1;min-width:0;">
+          <label class="field" style="grid-column: 1 / -1;">
+            Home City (coordinates auto-fill automatically)
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cfgHomeCity" list="cityPresetList" value="Mumbai" placeholder="Type any city worldwide..." style="flex:1;min-width:0;">
               <button type="button" id="btnSearchHomeCity" class="btn btn-sm" title="Search city coordinates via OpenStreetMap Nominatim (with preset fallback)">🔍</button>
+              <button type="button" id="btnDetectHomeLoc" class="btn btn-sm" title="Auto-detect your current city using browser location">📍 My Location</button>
             </div>
-          </label>
-          <label class="field">
-            Trip Threshold Distance (km from Home)
-            <input type="number" id="cfgMinKm" value="75" min="10" max="500">
-          </label>
-          <label class="field">
-            Home Latitude
-            <input type="number" id="cfgHomeLat" step="0.0001" value="19.076">
-          </label>
-          <label class="field">
-            Home Longitude
-            <input type="number" id="cfgHomeLng" step="0.0001" value="72.8777">
+            <span id="homeLocStatus" class="hint" style="margin-top:4px;"></span>
           </label>
         </div>
+        <details style="margin-top:10px;border-top:1px solid #1e2d45;padding-top:8px;">
+          <summary style="cursor:pointer;font-size:12px;color:#94a3b8;font-weight:600;user-select:none;">Advanced options (Timeline distance filter &amp; manual coordinates)</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <label class="field" style="grid-column: 1 / -1;">
+              Ignore trips closer than (km from Home)
+              <input type="number" id="cfgMinKm" value="75" min="10" max="500">
+              <span class="hint" style="margin-top:3px;">Only used when importing a Google Maps Timeline file — short daily commutes below this distance are skipped (default: 75 km).</span>
+            </label>
+            <label class="field">
+              Home Latitude (auto-filled)
+              <input type="number" id="cfgHomeLat" step="0.0001" value="19.076">
+            </label>
+            <label class="field">
+              Home Longitude (auto-filled)
+              <input type="number" id="cfgHomeLng" step="0.0001" value="72.8777">
+            </label>
+          </div>
+        </details>
       </div>
 
       <div class="card">
@@ -636,17 +644,6 @@
           <strong>Optional: Convert .webm to crisp H.264 .mp4 for Instagram Reels / Shorts</strong>
           <pre class="codebox">ffmpeg -i travel-timeline-2026.webm -c:v libx264 -pix_fmt yuv420p -crf 20 -r 30 travel-timeline-2026.mp4</pre>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>Host Free on GitHub Pages (2 Minutes)</h2>
-        <div class="guide-step">
-          1. Create a new public GitHub repository (e.g., <code>travel-timeline-studio</code>).<br>
-          2. Upload <code>index.html</code>, <code>itinerary-sample.json</code>, and <code>README.md</code> from the ZIP.<br>
-          3. Go to <strong>Settings → Pages</strong> → set Source to <strong>Deploy from a branch</strong> → <code>main</code> / <code>/(root)</code> → Save.<br>
-          4. Share the live link with friends so they can generate their own videos right from the browser!
-        </div>
-        <p class="hint">Map tiles: NASA GIBS <em>BlueMarble_ShadedRelief_Bathymetry</em> (zoom levels 1–8) with built-in offline dark relief fallback. Because browsers restrict pixel reads on some <code>file://</code> setups, hosting via GitHub Pages or a local server gives the cleanest satellite export.</p>
       </div>
     </div>
   </section>
@@ -2096,15 +2093,29 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function updateHomeLocStatus(msg, isError) {
+    var el = document.getElementById("homeLocStatus");
+    if (!el) return;
+    el.style.color = isError ? "#fca5a5" : "#6ee7b7";
+    el.textContent = msg;
+  }
+
   function populateConfigInputs() {
     document.getElementById("cfgTitle").value = state.title || "My Travel Timeline 2026";
     document.getElementById("cfgYear").value = state.year || 2026;
     document.getElementById("cfgHomeCity").value = state.homeCity || "";
     document.getElementById("cfgMinKm").value = state.minDistanceKm || 75;
-    document.getElementById("cfgHomeLat").value = state.homeLat !== undefined ? state.homeLat : 19.076;
-    document.getElementById("cfgHomeLng").value = state.homeLng !== undefined ? state.homeLng : 72.8777;
+    var hLat = state.homeLat !== undefined ? state.homeLat : 19.076;
+    var hLng = state.homeLng !== undefined ? state.homeLng : 72.8777;
+    document.getElementById("cfgHomeLat").value = hLat;
+    document.getElementById("cfgHomeLng").value = hLng;
     document.getElementById("durSlider").value = state.durationSeconds || 62;
     document.getElementById("durLabel").textContent = (state.durationSeconds || 62) + "s";
+    if (state.homeCity) {
+      updateHomeLocStatus("✓ Location set automatically: " + state.homeCity + " (" + Number(hLat).toFixed(4) + ", " + Number(hLng).toFixed(4) + ")", false);
+    } else {
+      updateHomeLocStatus("Type your city above or click 📍 My Location to auto-fill coordinates.", false);
+    }
   }
 
   function renderTripEditor() {
@@ -2260,16 +2271,57 @@
         var maxShow = st.length > 14 ? 14 : st.length;
         for (var si = 0; si < maxShow; si++) {
           (function(stop, sIdx) {
-            var sr = document.createElement("div");
-            sr.className = "stop-row";
+            var stopBox = document.createElement("div");
+            stopBox.style.cssText = "margin-bottom:6px;";
 
-            var nameWrap = document.createElement("div");
-            nameWrap.style.cssText = "display:flex;gap:4px;align-items:center;min-width:0;";
+            var sr = document.createElement("div");
+            sr.style.cssText = "display:flex;gap:6px;align-items:center;";
+
             var nameIn = document.createElement("input");
-            nameIn.type = "text"; nameIn.placeholder = "City (type to search)";
+            nameIn.type = "text"; nameIn.placeholder = "Type any city name (auto-fills location)...";
             nameIn.setAttribute("list", "cityPresetList");
             nameIn.style.cssText = "flex:1;min-width:0;";
             nameIn.value = stop.name || "";
+
+            var hasCoords = isFinite(Number(stop.lat)) && isFinite(Number(stop.lng)) && !(Number(stop.lat) === 0 && Number(stop.lng) === 0);
+            var coordBadge = makeSmallBtn(hasCoords ? "✓" : "?", function() {
+              coordRow.style.display = coordRow.style.display === "none" ? "grid" : "none";
+            });
+            coordBadge.title = hasCoords
+              ? ("Location pinned (" + Number(stop.lat).toFixed(3) + ", " + Number(stop.lng).toFixed(3) + ") — click to edit manually")
+              : "Coordinates missing — click to enter manually";
+            coordBadge.style.cssText = "padding:5px 7px;font-size:11px;" + (hasCoords ? "color:#6ee7b7;border-color:#065f46;" : "color:#fca5a5;");
+
+            var coordRow = document.createElement("div");
+            coordRow.style.cssText = "display:none;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;padding:6px;background:#09101d;border:1px solid #1e2d45;border-radius:7px;";
+            var latWrap = document.createElement("label");
+            latWrap.className = "field"; latWrap.textContent = "Latitude";
+            var latIn = document.createElement("input");
+            latIn.type = "number"; latIn.step = "0.0001"; latIn.placeholder = "Lat";
+            latIn.value = stop.lat;
+            latIn.onchange = function() {
+              stop.lat = parseFloat(latIn.value) || 0;
+              coordBadge.textContent = "✓";
+              coordBadge.style.color = "#6ee7b7";
+              saveState(); compileTimeline(); renderFrame(currentTimeSec);
+            };
+            latWrap.appendChild(latIn);
+
+            var lngWrap = document.createElement("label");
+            lngWrap.className = "field"; lngWrap.textContent = "Longitude";
+            var lngIn = document.createElement("input");
+            lngIn.type = "number"; lngIn.step = "0.0001"; lngIn.placeholder = "Lng";
+            lngIn.value = stop.lng;
+            lngIn.onchange = function() {
+              stop.lng = parseFloat(lngIn.value) || 0;
+              coordBadge.textContent = "✓";
+              coordBadge.style.color = "#6ee7b7";
+              saveState(); compileTimeline(); renderFrame(currentTimeSec);
+            };
+            lngWrap.appendChild(lngIn);
+            coordRow.appendChild(latWrap);
+            coordRow.appendChild(lngWrap);
+
             var applyStopLookup = function(forceRemote) {
               var q = nameIn.value.trim();
               stop.name = nameIn.value;
@@ -2282,12 +2334,17 @@
               if (exact) {
                 stop.lat = exact.lat; stop.lng = exact.lng;
                 latIn.value = exact.lat; lngIn.value = exact.lng;
+                coordBadge.textContent = "✓";
+                coordBadge.style.color = "#6ee7b7";
+                coordBadge.style.borderColor = "#065f46";
+                coordBadge.title = "Location pinned (" + exact.lat.toFixed(3) + ", " + exact.lng.toFixed(3) + ") — click to edit manually";
                 saveState(); compileTimeline(); renderFrame(currentTimeSec);
                 return;
               }
               saveState(); compileTimeline(); renderFrame(currentTimeSec);
               searchBtn.disabled = true;
               searchBtn.textContent = "…";
+              coordBadge.textContent = "…";
               resolveCityCoords(q, { forceRemote: forceRemote }, function(res) {
                 searchBtn.disabled = false;
                 searchBtn.textContent = "🔍";
@@ -2295,32 +2352,28 @@
                   stop.lat = res.lat; stop.lng = res.lng;
                   latIn.value = res.lat; lngIn.value = res.lng;
                   stop.showLabel = true;
+                  coordBadge.textContent = "✓";
+                  coordBadge.style.color = "#6ee7b7";
+                  coordBadge.style.borderColor = "#065f46";
+                  coordBadge.title = "Location pinned (" + res.lat.toFixed(3) + ", " + res.lng.toFixed(3) + ") — click to edit manually";
                   saveState(); compileTimeline(); renderFrame(currentTimeSec);
                   var srcNote = res.source === "nominatim"
                     ? "OpenStreetMap Nominatim"
                     : "built-in preset fallback";
-                  showToast("editToast", "Found " + res.displayName + " (" + res.lat + ", " + res.lng + ") via " + srcNote + ".", false);
-                } else if (forceRemote && !res) {
-                  showToast("editToast", "City not found online or in presets: \"" + q + "\". Enter lat/lng manually.", true);
+                  showToast("editToast", "Found " + res.displayName + " automatically via " + srcNote + ".", false);
+                } else {
+                  coordBadge.textContent = "?";
+                  coordBadge.style.color = "#fca5a5";
+                  if (forceRemote) {
+                    showToast("editToast", "City not found online or in presets: \"" + q + "\". Click ? to enter coordinates manually.", true);
+                  }
                 }
               });
             };
             nameIn.onchange = function() { applyStopLookup(false); };
             var searchBtn = makeSmallBtn("🔍", function() { applyStopLookup(true); });
-            searchBtn.title = "Search coordinates via OpenStreetMap Nominatim (with preset fallback)";
+            searchBtn.title = "Search city location automatically";
             searchBtn.style.padding = "5px 6px";
-            nameWrap.appendChild(nameIn);
-            nameWrap.appendChild(searchBtn);
-
-            var latIn = document.createElement("input");
-            latIn.type = "number"; latIn.step = "0.0001"; latIn.placeholder = "Lat";
-            latIn.value = stop.lat;
-            latIn.onchange = function() { stop.lat = parseFloat(latIn.value) || 0; saveState(); compileTimeline(); renderFrame(currentTimeSec); };
-
-            var lngIn = document.createElement("input");
-            lngIn.type = "number"; lngIn.step = "0.0001"; lngIn.placeholder = "Lng";
-            lngIn.value = stop.lng;
-            lngIn.onchange = function() { stop.lng = parseFloat(lngIn.value) || 0; saveState(); compileTimeline(); renderFrame(currentTimeSec); };
 
             var sBtns = document.createElement("div");
             sBtns.style.cssText = "display:flex;gap:3px;";
@@ -2331,10 +2384,12 @@
             var rmBtn = makeSmallBtn("×", function() {
               trip.stops.splice(sIdx, 1); refreshAll();
             }, true);
-            sBtns.appendChild(lblBtn); sBtns.appendChild(rmBtn);
+            sBtns.appendChild(searchBtn); sBtns.appendChild(coordBadge); sBtns.appendChild(lblBtn); sBtns.appendChild(rmBtn);
 
-            sr.appendChild(nameWrap); sr.appendChild(latIn); sr.appendChild(lngIn); sr.appendChild(sBtns);
-            stWrap.appendChild(sr);
+            sr.appendChild(nameIn); sr.appendChild(sBtns);
+            stopBox.appendChild(sr);
+            stopBox.appendChild(coordRow);
+            stWrap.appendChild(stopBox);
           })(st[si], si);
         }
         if (st.length > 14) {
@@ -2588,15 +2643,21 @@
     var applyHomeCityLookup = function(forceRemote) {
       var val = document.getElementById("cfgHomeCity").value.trim();
       state.homeCity = val;
-      if (!val) { refreshAll(); return; }
+      if (!val) {
+        updateHomeLocStatus("Type your city above or click 📍 My Location to auto-fill coordinates.", false);
+        refreshAll();
+        return;
+      }
       var exact = !forceRemote ? findPresetExact(val) : null;
       if (exact) {
         state.homeLat = exact.lat; state.homeLng = exact.lng;
         document.getElementById("cfgHomeLat").value = exact.lat;
         document.getElementById("cfgHomeLng").value = exact.lng;
+        updateHomeLocStatus("✓ Location set automatically: " + exact.name + " (" + exact.lat.toFixed(4) + ", " + exact.lng.toFixed(4) + ")", false);
         refreshAll();
         return;
       }
+      updateHomeLocStatus("⏳ Finding location for \"" + val + "\"...", false);
       refreshAll();
       var btn = document.getElementById("btnSearchHomeCity");
       if (btn) { btn.disabled = true; btn.textContent = "…"; }
@@ -2606,18 +2667,68 @@
           state.homeLat = res.lat; state.homeLng = res.lng;
           document.getElementById("cfgHomeLat").value = res.lat;
           document.getElementById("cfgHomeLng").value = res.lng;
-          refreshAll();
           var srcNote = res.source === "nominatim"
             ? "OpenStreetMap Nominatim"
             : "built-in preset fallback";
-          showToast("editToast", "Home set to " + res.displayName + " (" + res.lat + ", " + res.lng + ") via " + srcNote + ".", false);
+          updateHomeLocStatus("✓ Found: " + res.displayName + " (" + res.lat.toFixed(4) + ", " + res.lng.toFixed(4) + ")", false);
+          refreshAll();
+          showToast("editToast", "Home set to " + res.displayName + " via " + srcNote + ".", false);
         } else if (forceRemote && !res) {
-          showToast("editToast", "Home city not found online or in presets: \"" + val + "\". Enter lat/lng manually.", true);
+          updateHomeLocStatus("Couldn't find \"" + val + "\" automatically. Try a city name or open Advanced options.", true);
+          showToast("editToast", "Home city not found online or in presets: \"" + val + "\".", true);
         }
       });
     };
     document.getElementById("cfgHomeCity").onchange = function() { applyHomeCityLookup(false); };
     document.getElementById("btnSearchHomeCity").onclick = function() { applyHomeCityLookup(true); };
+
+    var btnDetectLoc = document.getElementById("btnDetectHomeLoc");
+    if (btnDetectLoc) {
+      btnDetectLoc.onclick = function() {
+        if (!navigator.geolocation) {
+          updateHomeLocStatus("Browser location is unavailable. Just type your city name instead.", true);
+          return;
+        }
+        btnDetectLoc.disabled = true;
+        btnDetectLoc.textContent = "… Locating";
+        updateHomeLocStatus("⏳ Requesting your location from browser...", false);
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          var lat = Math.round(pos.coords.latitude * 10000) / 10000;
+          var lng = Math.round(pos.coords.longitude * 10000) / 10000;
+          state.homeLat = lat;
+          state.homeLng = lng;
+          document.getElementById("cfgHomeLat").value = lat;
+          document.getElementById("cfgHomeLng").value = lng;
+          var finishLoc = function(cityName) {
+            state.homeCity = cityName;
+            document.getElementById("cfgHomeCity").value = cityName;
+            btnDetectLoc.disabled = false;
+            btnDetectLoc.textContent = "📍 My Location";
+            updateHomeLocStatus("✓ Detected: " + cityName + " (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")", false);
+            refreshAll();
+            showToast("editToast", "Home location detected: " + cityName + "!", false);
+          };
+          if (typeof fetch !== "function") {
+            finishLoc("My Location");
+            return;
+          }
+          fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + lat + "&lon=" + lng, {
+            headers: { "Accept": "application/json" }
+          })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+              var a = data && data.address ? data.address : {};
+              var city = a.city || a.town || a.village || a.suburb || a.state_district || a.state || "My Location";
+              finishLoc(city);
+            })
+            .catch(function() { finishLoc("My Location"); });
+        }, function() {
+          btnDetectLoc.disabled = false;
+          btnDetectLoc.textContent = "📍 My Location";
+          updateHomeLocStatus("Location permission denied. Just type your city name above instead.", true);
+        }, { timeout: 8000 });
+      };
+    }
     document.getElementById("cfgHomeLat").onchange = function() { state.homeLat = parseFloat(this.value) || 0; refreshAll(); };
     document.getElementById("cfgHomeLng").onchange = function() { state.homeLng = parseFloat(this.value) || 0; refreshAll(); };
 
