@@ -522,6 +522,14 @@
           <input type="checkbox" id="chkLabels" checked>
         </label>
         <label class="toggle-row">
+          <span>Route Path Style</span>
+          <select id="selRouteStyle" style="width:auto;min-width:165px;padding:5px 8px;font-size:12px;">
+            <option value="zigzag" selected>Dynamic Zig-Zag</option>
+            <option value="loops">Curved Loops</option>
+            <option value="straight">Straight Lines</option>
+          </select>
+        </label>
+        <label class="toggle-row">
           <span>Curved Arcs for Long Flight Legs</span>
           <input type="checkbox" id="chkArcs" checked>
         </label>
@@ -823,6 +831,7 @@
     darkGrade: true,
     labels: true,
     arcs: true,
+    routeStyle: "zigzag",
     spotlight: true,
     finalePill: true
   };
@@ -901,24 +910,37 @@
       } else {
         var p = stops[i - 1];
         var segKm = haversineKm(Number(p.lat), Number(p.lng), Number(s.lat), Number(s.lng));
+        var style = opts.routeStyle || "zigzag";
         var useFlightArc = opts.arcs && trip.mode === "flight" && segKm > 350;
         var dLat = Number(s.lat) - Number(p.lat);
         var dLng = Number(s.lng) - Number(p.lng);
         var distDeg = Math.sqrt(dLat * dLat + dLng * dLng) || 1;
-        // Subtle organic curve on road/train legs separates out-and-back return lines cleanly
-        var useSubtleCurve = !useFlightArc && segKm > 15 && distDeg > 0.08;
-        var useArc = useFlightArc || useSubtleCurve;
-        var steps = useFlightArc ? 28 : (useSubtleCurve ? Math.max(10, Math.min(22, Math.ceil(segKm / 55))) : Math.max(1, Math.min(20, Math.ceil(segKm / 140))));
-        // Perpendicular offset: graceful aerial arc for flights, subtle ribbon bow for road/train
+        var useRoadCurve = !useFlightArc && style !== "straight" && segKm > 10 && distDeg > 0.04;
+        var steps = useFlightArc
+          ? 32
+          : (useRoadCurve ? Math.max(18, Math.min(34, Math.ceil(segKm / 30))) : Math.max(1, Math.min(20, Math.ceil(segKm / 140))));
+        // Perpendicular unit vector (automatically flips for return legs so outbound & return separate!)
         var nx = -dLat / distDeg;
         var ny = dLng / distDeg;
         var arcMag = useFlightArc
-          ? Math.min(2.6, distDeg * 0.14)
-          : (useSubtleCurve ? Math.min(0.75, distDeg * 0.085) : 0);
+          ? Math.min(2.8, distDeg * 0.16)
+          : (useRoadCurve
+              ? (style === "zigzag" ? Math.min(0.95, distDeg * 0.13) : Math.min(0.9, distDeg * 0.12))
+              : 0);
 
         for (var k = 1; k <= steps; k++) {
           var u = k / steps;
-          var curve = arcMag * Math.sin(Math.PI * u);
+          var curve = 0;
+          if (useFlightArc) {
+            curve = arcMag * Math.sin(Math.PI * u);
+          } else if (useRoadCurve) {
+            if (style === "zigzag") {
+              // Crisp organic multi-bend trail locked strictly to start/end cities (0 at u=0 and u=1)
+              curve = arcMag * (0.72 * Math.sin(Math.PI * u) + 0.36 * Math.sin(3 * Math.PI * u));
+            } else {
+              curve = arcMag * Math.sin(Math.PI * u);
+            }
+          }
           var lat = Number(p.lat) + dLat * u + ny * curve;
           var lng = Number(p.lng) + dLng * u + nx * curve;
           var stepKm = segKm / steps;
@@ -2838,6 +2860,7 @@
     document.getElementById("chkSatellite").onchange = function() { opts.satellite = this.checked; updateTileStatus(); preloadSpotlights(); renderFrame(currentTimeSec); };
     document.getElementById("chkDarkGrade").onchange = function() { opts.darkGrade = this.checked; renderFrame(currentTimeSec); };
     document.getElementById("chkLabels").onchange = function() { opts.labels = this.checked; renderFrame(currentTimeSec); };
+    document.getElementById("selRouteStyle").onchange = function() { opts.routeStyle = this.value; compileTimeline(); renderFrame(currentTimeSec); };
     document.getElementById("chkArcs").onchange = function() { opts.arcs = this.checked; compileTimeline(); renderFrame(currentTimeSec); };
     document.getElementById("chkSpotlight").onchange = function() { opts.spotlight = this.checked; compileTimeline(); renderFrame(currentTimeSec); };
     document.getElementById("chkFinalePill").onchange = function() { opts.finalePill = this.checked; renderFrame(currentTimeSec); };
