@@ -1,6 +1,6 @@
 # Travel Timeline Studio
 
-**Live App:** https://sarthak2443.github.io/travel-timeline-studio/  
+**Live App:** https://travel.atlasia.in/  
 **Repository:** https://github.com/sarthak2443/travel-timeline-studio
 
 A zero-dependency, single-file **1080×1920 vertical travel timeline video generator** that runs 100% locally in your browser — no API keys, no server, and your location data never leaves your device.
@@ -11,7 +11,7 @@ A zero-dependency, single-file **1080×1920 vertical travel timeline video gener
 - `LICENSE` — MIT License
 
 ## Quick Start (for Friends)
-1. Open **[https://sarthak2443.github.io/travel-timeline-studio/](https://sarthak2443.github.io/travel-timeline-studio/)** in Chrome, Edge, Firefox, or Safari (or download this repo and double-click `index.html`).
+1. Open **[https://travel.atlasia.in/](https://travel.atlasia.in/)** in Chrome, Edge, Firefox, or Safari (or download this repo and double-click `index.html`).
 2. Open the **Edit Itinerary** tab:
    - Click **Friends Sample Template** or **Clear All (Blank)** to start fresh.
    - Click **+ Add Trip** and type any city name worldwide — coordinates auto-fill via free **OpenStreetMap Nominatim** search with instant fallback to 60+ built-in Indian and global city presets.
