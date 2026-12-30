@@ -462,13 +462,13 @@
 
   <section class="panel-col">
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="play">Play &amp; Export</button>
-      <button type="button" class="tab-btn" data-tab="edit">Edit Itinerary</button>
+      <button type="button" class="tab-btn" data-tab="play">Play &amp; Export</button>
+      <button type="button" class="tab-btn active" data-tab="edit">Edit Itinerary</button>
       <button type="button" class="tab-btn" data-tab="guide">Share &amp; Guide</button>
     </div>
 
     <!-- TAB 1: PLAY & EXPORT -->
-    <div id="tab-play" class="tab-pane active">
+    <div id="tab-play" class="tab-pane">
       <div class="card">
         <h2>Playback Controls</h2>
         <div class="row">
@@ -550,7 +550,7 @@
     </div>
 
     <!-- TAB 2: EDIT ITINERARY -->
-    <div id="tab-edit" class="tab-pane">
+    <div id="tab-edit" class="tab-pane active">
       <div class="card">
         <h2>Import, Template &amp; Share Data</h2>
         <div class="row">
@@ -799,7 +799,17 @@
   ];
 
   // ==================== STATE ====================
-  var STORAGE_KEY = "travel_timeline_studio_v4";
+  var BLANK_START_DATA = {
+    title: "My Travel Timeline 2026",
+    year: 2026,
+    homeCity: "Mumbai",
+    homeLat: 19.076,
+    homeLng: 72.8777,
+    minDistanceKm: 75,
+    durationSeconds: 45,
+    trips: []
+  };
+  var STORAGE_KEY = "travel_timeline_studio_v5";
   var state = loadInitialState();
   var isPlaying = false;
   var isRecording = false;
@@ -829,7 +839,7 @@
         if (parsed && Array.isArray(parsed.trips)) return parsed;
       } catch (err) {}
     }
-    return deepClone(SAMPLE_FRIENDS_DATA);
+    return deepClone(BLANK_START_DATA);
   }
   function saveState() {
     safeSetStorage(STORAGE_KEY, JSON.stringify(state));
